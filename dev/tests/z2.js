@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+const o=await p.evaluate(()=>{const g=window.__sf,o={};g.newCamp();let C=g.camp;C.dip.truce=9;
+ const pre=C.cr;g.endTurn();const a=C.cr-pre;C.zp[6]=3;const p2=C.cr;g.endTurn();o.inc=[a,C.cr-p2,C.zp[6]];
+ g.newCamp();C=g.camp;for(const f of C.fl)if(f.side&&f.role==='strike')f.loc=23;C.fl.find(f=>!f.side&&f.idx===1).loc=13;C.zp[13]=2;
+ g.endTurn();const h=document.querySelector('#box h3').textContent;g.startBattle();const e=g.fleets.find(f=>f.side&&!f.tr);o.b2=h+' | def'+e.def.toFixed(2)+' mr'+e.mr.toFixed(2);
+ g.newCamp();g.camp.zp[6]=1;g.camp.zp[16]=2;return o});
+console.log(JSON.stringify(o));
+await p.reload();await p.click('[data-sys="6"]');await p.screenshot({path:'zone.png'});
+console.log(errs);await b.close()})();

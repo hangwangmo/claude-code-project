@@ -1,0 +1,33 @@
+const BRI=['<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',
+ '<path d="M12 2l8 3v6c0 5.500-3.500 8.800-8 11-4.500-2.200-8-5.500-8-11V5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6v12M7 10h10" stroke="currentColor" stroke-width="1.4"/>',
+ '<path d="M3 8h9l5 4-5 4H3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M18 9l4 3-4 3M6 12h5" stroke="currentColor" stroke-width="1.6" fill="none"/>'];
+function renderTech(){
+  state='tech';const c=camp,B=['화력','방어','기관·병참'],BC=['#ff9c8e','#72b9ff','#7fd6a0'];
+  const card=t=>{const done=c.tech.includes(t.k),pre=(t.r||[]).every(k=>c.tech.includes(k)),can=pre&&c.rp>=t.c;
+    return`<div class="tc tk ${done?'done':pre?'open':'lock'}"><div class="sh"><i class="led"></i><div><b>${t.n}</b></div><em class="chip ${done?'on':''}">${done?'연구 완료':pre?'연구 가능':'잠김'}</em></div><span>${t.d}</span>${done?'':`<div class="ln"><span>연구 점수</span><span class="bar s"><i style="width:${Math.min(100,c.rp/t.c*100)}%"></i></span><span class="v">${Math.min(c.rp,t.c)} / ${t.c}</span></div><button data-buy="${t.k}" ${can?'class="primary"':'disabled'}>${pre?(can?'연구':'점수 부족'):'선행 기술 필요'} · ${t.c}점</button>`}</div>`};
+  const et=etech().map(k=>TECH.find(t=>t.k===k).n);
+  let h=`<div class="gov lab"><div class="govh">${crest('u',44)}<div><span class="eyebrow">세레스 공화연합 · 과학기술원 연구 본부</span><h3>기술 연구</h3></div><span class="sp"></span><button data-act="back">성계 지도로</button></div>`+
+   `<div class="ledger"><div><span>연구 점수</span><b class="u">${c.rp}</b></div><div><span>턴당 연구</span><b>+${income()}</b></div><div><span>완료한 기술</span><b>${c.tech.length}<small> / ${TECH.length}</small></b></div><div><span>제국의 기술</span><b class="e">${et.length}<small> / ${TECH.length}</small></b></div></div>`+
+   `<span class="dim">매 턴 연구 점수: 보급선이 이어진 성계 수 + 2, 연구 성계는 +3</span><div class="tree">`;
+  for(let b=0;b<3;b++){const L=TECH.filter(t=>t.b===b);h+=`<div class="br" style="--bc:${BC[b]}"><div class="brh"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">${BRI[b]}</svg><span class="eyebrow">${B[b]}</span><span class="v">${L.filter(t=>c.tech.includes(t.k)).length} / ${L.length}</span></div>`;L.forEach((t,i)=>{h+=(i?`<span class="arr lk ${c.tech.includes(L[i-1].k)?'on':''}" aria-hidden="true">↓</span>`:'')+card(t)});h+='</div>'}
+  h+=`</div><div class="br cap" style="--bc:#b9a4ff"><span class="arr">측면 강습 교리 + 전열 유지 교범 ↓</span>${card(TECH[9])}</div><p class="dim">성계를 많이 가질수록 연구가 빨라집니다. 제국도 6턴마다 기술을 하나씩 얻습니다. 현재 제국의 기술: ${et.length?et.join(', '):'없음'}</p></div>`;
+  show(h,true);
+}
+function renderAdm(){
+  state='tech';const c=camp,P=c.fl.filter(f=>!f.side),inv=[...new Set(c.items)];
+  const st=(f,k)=>{const v=stat(f,k),ok=f.pt&&v<100;return`<div class="ln sg"><span>${SN[k]}</span><span class="bar s"><i style="width:${v}%"></i><u></u></span><span class="v">${v}</span><button data-up="${f.idx}:p${k}" aria-label="${SN[k]} ${v} 올리기" title="${SN[k]} +5" ${ok?'':'disabled'}>＋</button></div>`};
+  let h=`<div class="gov per"><div class="govh">${crest('u',44)}<div><span class="eyebrow">세레스 공화연합 · 우주군 인사국</span><h3>제독 · 전리품</h3></div><span class="sp"></span><span>자금 <b class="u">${c.cr}</b></span><button data-act="back">성계 지도로</button></div>`;
+  {const T=SYS.map((_,i)=>i).filter(i=>at(i,0).length>1);if(T.length)h+=`<div class="row trn"><span class="dim">합동 훈련(턴당 한 번, 자금 15, 참가 제독끼리 친밀도 +6)</span>${T.map(i=>`<button data-tr="${i}" ${c.trn===c.turn||c.cr<15?'disabled':''}>${SYS[i].n} · ${at(i,0).map(f=>PA[f.a].n).join('·')}</button>`).join('')}</div>`}
+  h+=`<div class="tree">`;
+  for(const f of P){const A=PA[f.a],nx=f.rank<4?RMER[f.rank+1]:0,xpn=need(f);
+    h+=`<div class="tc pfile"><span class="fno">인사 기록 제 ${String(f.a+1).padStart(3,'0')} 호</span><div class="who">${face(f,84)}<div><b>${A.n}</b><span class="ins" role="img" aria-label="${RANK[f.rank]}">${'★'.repeat(f.rank+1)}<i>${'★'.repeat(4-f.rank)}</i></span><span class="rk">${RANK[f.rank]} · Lv ${f.lv}</span><span>${fname(f)} · ${SYS[f.loc].n} 주둔</span><span>${fmt(f.ships)} / ${fmt(f.full)}척</span></div></div>`+
+     `<div class="ln"><span>공적</span><span class="bar g"><i style="width:${nx?Math.min(100,(f.merit-RMER[f.rank])/(nx-RMER[f.rank])*100):100}%"></i></span><span class="v">${nx?'공적 '+f.merit+' / '+nx+' → '+RANK[f.rank+1]+' 승진':'최고 계급'}</span></div>`+
+     `<div class="ln"><span>경험</span><span class="bar p"><i style="width:${f.lv>=10?100:Math.min(100,f.xp/xpn*100)}%"></i></span><span class="v">${f.lv>=10?'최고 등급':'경험 '+f.xp+' / '+xpn} · 육성 점수 <b class="${f.pt?'u':''}">${f.pt}</b></span></div>`+
+     `<div class="sgs">${st(f,'l')}${st(f,'a')}${st(f,'d')}${st(f,'m')}</div>`+
+     `<span>화력 ×${mul(stat(f,'a')).toFixed(2)} · 방어 ×${mul(stat(f,'d')).toFixed(2)} · 속도 ×${mul(stat(f,'m')).toFixed(2)} · 사기 저하 ×${(1.3-stat(f,'l')/200).toFixed(2)}</span>`+
+     `<div class="tl"><span><b>특기</b>: ${SIG[f.a]?SIG[f.a]:'없음'}</span>${SIG[f.a]?`<em class="chip ${f.lv>=5?'on':''}">${f.lv>=5?'발동 중':'Lv 5에 개방'}</em>`:''}</div>`+
+     `<div class="rels"><span>관계</span>${P.filter(o=>o!==f).map(o=>{const v=relOf(f.a,o.a),l=relLv(v);return`<span class="rl ${l>=2?'good':l?'':'bad'}">${face(o,22)}<span>${PA[o.a].n}</span><b>${RLN[l]} ${v}</b></span>`}).join('')||'<span>없음</span>'}</div>`+
+     `<div class="tl eq"><span><b>장비</b>: ${f.item?ITEMS[f.item].n+' — '+ITEMS[f.item].d:'없음'}</span></div><div class="row">${f.item?`<button data-eq="${f.idx}:">해제</button>`:''}${inv.map(k=>`<button data-eq="${f.idx}:${k}">${ITEMS[k].n}</button>`).join('')}</div></div>`}
+  h+=`</div><span class="eyebrow">전리품 보관고</span><div class="row vault">${inv.length?inv.map(k=>`<div class="tl"><span><b>${ITEMS[k].n}</b> ×${c.items.filter(x=>x===k).length}<br>${ITEMS[k].d}</span></div>`).join(''):'<span class="dim">보관 중인 장비: 없음</span>'}</div>__NOTE__</div>`;
+  show(h,true);
+}

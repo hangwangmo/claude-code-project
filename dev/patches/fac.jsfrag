@@ -1,0 +1,45 @@
+// ---------- 진영 ----------
+let FAC=0,pickFirst=false;
+const FNM=['연합','제국'],FFULL=['세레스 공화연합','아르겐 제국'];
+const fo=side=>FAC^(side?1:0),pN=()=>FNM[FAC],eN=()=>FNM[1-FAC],eL=()=>FAC?LEAD.chair:LEAD.emp;
+const HQ={tech:['과학기술원 연구 본부','제국 학술원 병기국'],adm:['우주군 인사국','근위 군령부'],home:['재무·군수 본부','황실 재무·병참청'],dip:['평의회 외무위원회','황실 외무대신부'],save:['통합사령부 기록 보관소','제국 군령부 문서고'],lore:['전사 편찬실','황실 사관실']};
+const hq=k=>FFULL[FAC]+' · '+HQ[k][FAC];
+const FTR=[
+ {w:'광자 빔포',wd:'빛을 쏘는 광학 병기입니다. 멀리서도 위력이 덜 줄어들어, 거리를 두고 싸울수록 유리합니다.',lore:'서쪽 세계들이 세레스에 모여 세운 공화국입니다. 등대망은 여러 성계가 함께 관리해야 한다고 믿습니다.',m:{rng:1.06,spd:1.03},fall:.2,sd:.9,cm:[{},{},{spd:1.05},{atk:1.1}],
+  L:['사거리 +6%, 속도 +3%','거리에 따른 화력 감쇠 30% → 20%','전투 중 물자 소모 −10%','구축함 속도 +5%, 항모 화력 +10%']},
+ {w:'질량 투사포·중어뢰',wd:'무거운 탄체와 어뢰를 쏘는 실탄 병기입니다. 가까이 붙을수록 치명적이지만 멀리서는 위력이 크게 줄어듭니다.',lore:'굶주림의 시대에 배급과 함대로 질서를 세운 아르겐 가문의 나라입니다. 등대망은 하나의 손이 지켜야 한다고 믿습니다.',m:{atk:1.08,def:1.06,rng:.96,spd:.97},fall:.4,ms:1.1,cm:[{atk:1.08},{def:1.05},{},{}],
+  L:['화력 +8%, 방어 +6%','사거리 −4%, 속도 −3%','거리에 따른 화력 감쇠 30% → 40%','적에게 주는 사기 타격 +10%','전함 화력 +8%, 순양함 방어 +5%']}];
+const TALT={w1:'탄체 가속 개량',w4:'전자기 투사 주포'};
+PA.forEach((a,i)=>{a.q=i;a.f=0});EA.forEach((a,i)=>{a.q=i;a.f=1});
+const FADM=(()=>{const U=(i,o)=>({...PA[i],...o}),X=(i,o)=>({...EA[i],...o});return[
+ {pl:PA.slice(),en:[U(0,{l:90,a:88,d:82,m:78,r:4}),U(2,{l:70,a:60,d:88,m:55,r:3}),U(1,{l:65,a:85,d:60,m:65,r:2}),U(4,{l:65,a:68,d:68,m:65,r:2}),U(3,{l:60,a:66,d:66,m:88,r:1}),U(5,{l:55,a:62,d:62,m:60,r:1})]},
+ {pl:[X(0,{l:85,a:78,d:75,m:65,r:2}),X(2,{l:65,a:90,d:55,m:75,r:1}),X(1,{l:72,a:60,d:92,m:55,r:2}),X(4,{l:60,a:68,d:60,m:95,r:0}),X(3,{l:78,a:70,d:70,m:70,r:1}),X(5,{l:55,a:60,d:60,m:60,r:0}),
+   {n:'헬렌 오스트',l:55,a:60,d:60,m:60,r:0,p:['#edd0b6','#6b4a2a','long'],q:6,f:1},{n:'기드온 라크',l:55,a:60,d:60,m:60,r:0,p:['#c79468','#2a2a2e','crew','b'],q:7,f:1}],en:EA.slice()}]})();
+const SYS0=SYS.map(s=>({...s})),EDGES0=EDGES.map(e=>e.slice());
+function setFac(f){
+  f=f?1:0;FAC=f;const n=SYS0.length-1;
+  SYS.length=0;EDGES.length=0;
+  if(f){for(let i=n;i>=0;i--){const s=SYS0[i];SYS.push({...s,x:100-s.x,o:1-s.o})}for(const[a,b]of EDGES0)EDGES.push([n-b,n-a])}
+  else{for(const s of SYS0)SYS.push({...s});for(const e of EDGES0)EDGES.push(e.slice())}
+  for(const a of ADJ)a.length=0;for(const[a,b]of EDGES){ADJ[a].push(b);ADJ[b].push(a)}
+  HD.length=0;
+  PA.length=0;PA.push(...FADM[f].pl);EA.length=0;EA.push(...FADM[1-f].en);
+  C.union=COL[f];C.empire=COL[1-f];const R=document.documentElement.style;R.setProperty('--union',COL[f]);R.setProperty('--empire',COL[1-f]);document.body.dataset.fac=f;
+  LEAD.chair.side=f;LEAD.emp.side=1-f;
+  TECH.length=0;for(const t of TECHA){t.n0=t.n0||t.n;t.n=f&&TALT[t.k]||t.n0;if(t.f==null||t.f===f)TECH.push(t)}
+  BRN[5]=['공화 교리','황실 교리'][f];BRC[5]=COL[f];
+  STORY=f?STORY_E:STORY_U;END=f?END_E:END_U;DLG=f?DLG_E:DLG_U;
+  CSK[0].length=0;CSK[1].length=0;bgKey='';
+}
+function renderPick(){
+  state='tech';
+  const card=f=>{const T=FTR[f],L=f?LEAD.emp:LEAD.chair;
+    return`<div class="tc fpick" style="--fc:${COL[f]}"><div class="sh"><svg class="crest" viewBox="0 0 48 48" width="54" height="54" aria-hidden="true">${CREST[f?'e':'u']}</svg><div><b>${FFULL[f]}</b><span>수도 ${f?'아르겐':'세레스'} · 총사령관 ${FADM[f].pl[0].n}</span></div></div>`+
+     `<div class="who">${portrait(f^FAC,0,0,60,L)}<div><span>${L.t} <b>${L.n}</b></span><br><span class="dim">${T.lore}</span></div></div>`+
+     `<span class="eyebrow">주력 병기 · ${T.w}</span><p class="dim">${T.wd}</p><ul class="trait">${T.L.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+     `<span class="eyebrow">고유 기술</span><p class="dim">${TECHA.filter(t=>t.f===f).map(t=>`<b>${t.n}</b> ${t.d}`).join(' → ')}</p>`+
+     `<div class="row"><button class="primary" data-act="fac${f}">${FNM[f]}으로 시작</button></div></div>`};
+  show(`<div class="gov"><div class="govh"><div><span class="eyebrow">새 전역</span><h3>진영 선택</h3></div><span class="sp"></span>${pickFirst?'':'<button data-act="back">돌아가기</button>'}</div>`+
+   `<p class="dim">어느 나라의 함대를 지휘할지 고르십시오. 두 나라는 주력 병기와 함선 특성, 고유 기술, 제독, 이야기가 서로 다릅니다. 고른 쪽의 수도가 지도 왼쪽에 놓이고, 상대 수도를 점령하면 승리합니다.${pickFirst?'':' 새 전역을 시작하면 지금 진행 중인 전역은 덮어씁니다. 남겨 두려면 먼저 저장 슬롯에 저장하십시오.'}</p>`+
+   `<div class="tree fpk">${card(0)}${card(1)}</div></div>`,true);
+}

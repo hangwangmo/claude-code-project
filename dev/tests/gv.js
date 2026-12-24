@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+await p.evaluate(()=>{const b=document.querySelector('[data-act="fac0"]');if(b)b.click()}).then(()=>p.click('[data-act="story"]'));await p.waitForTimeout(200);
+await p.evaluate(()=>{const g=window.__sf;g.camp.dlgT=1e9;g.camp.cr=400;g.camp.fl[1].st=22;g.camp.fl[1].ships*=.7});
+await p.click('[data-act="home"]');await p.click('[data-do^="dev:"]');await p.click('[data-do^="depot:"]');
+await p.screenshot({path:'gv1.png'});
+await p.evaluate(()=>document.getElementById('ov').scrollTo(0,99999));await p.screenshot({path:'gv2.png'});
+await p.click('[data-act="back"]');
+await p.evaluate(()=>{const D=window.__sf.camp.dip;D.a.rel=78;D.b.rel=35});
+await p.click('[data-act="dip"]');await p.click('[data-do="pact:a"]');
+await p.screenshot({path:'gv3.png'});
+console.log(await p.evaluate(()=>[window.__sf.camp.cr,document.documentElement.scrollWidth>innerWidth].join()),errs);await b.close()})();

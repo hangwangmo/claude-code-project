@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:800}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+const T=()=>p.evaluate(()=>[window.__sf.camp.turn,window.__sf.camp.cr,window.__sf.state]);
+await p.click('[data-act="end"]');await p.click('[data-act="end"]');console.log('t3',await T());
+await p.click('[data-act="save"]');await p.click('[data-sv="save:1"]');
+await p.click('[data-act="back"]');await p.click('[data-act="end"]');await p.click('[data-act="end"]');console.log('t5',await T());
+await p.click('[data-act="save"]');await p.click('[data-sv="save:1"]');console.log('arm',await p.textContent('[data-sv="save:1"]'));
+await p.click('[data-sv="save:2"]');
+await p.click('[data-sv="copy:0"]');const code=await p.inputValue('#svcode');
+await p.screenshot({path:'save.png'});
+await p.click('[data-sv="load:1"]');await p.click('[data-sv="load:1"]');console.log('loaded slot1',await T());
+await p.click('[data-act="save"]');await p.fill('#svcode',code);await p.click('[data-sv="paste:0"]');await p.click('[data-sv="paste:0"]');console.log('pasted',await T());
+await p.reload();console.log('reload',await T());
+await p.click('[data-act="save"]');await p.fill('#svcode','garbage');await p.click('[data-sv="paste:0"]');await p.click('[data-sv="paste:0"]');console.log(await p.textContent('#box p'),await T());
+await p.click('[data-sv="del:2"]');await p.click('[data-sv="del:2"]');console.log(await p.textContent('#box p'));
+console.log(errs);await b.close()})();

@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1300,height:820}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{const oc=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d,...a){if(d instanceof AudioDestinationNode&&!window.__an){const an=this.context.createAnalyser();an.fftSize=2048;window.__an=an;oc.call(this,an)}return oc.call(this,d,...a)}});
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+await p.click('[data-act="story"]');
+const meas=(ms)=>p.evaluate(ms=>new Promise(res=>{const an=window.__an,buf=new Float32Array(2048);let pk=0,sq=0,c=0;const t0=performance.now();
+  const f=()=>{an.getFloatTimeDomainData(buf);for(const v of buf){pk=Math.max(pk,Math.abs(v));sq+=v*v;c++}if(performance.now()-t0<ms)setTimeout(f,20);else res(pk.toFixed(3)+' rms '+Math.sqrt(sq/c).toFixed(4))};f()}),ms);
+console.log('map',await meas(12000));
+await p.evaluate(()=>{const g=window.__sf,C=g.camp;C.dlgT=1e9;const sys=18;for(const f of C.fl)if(f.side&&f.role==='strike')f.loc=22;C.fl.find(f=>f.side&&f.idx===1).loc=sys;for(const f of C.fl)if(!f.side&&f.idx<2)f.loc=sys;C.zt[sys]=0;g.endTurn();g.startBattle();document.getElementById('vsfx').value=0;document.getElementById('vsfx').oninput()});
+await p.waitForTimeout(1500);
+console.log('battle',await p.evaluate(()=>window.__sf.state),await meas(18000));
+console.log(errs);await b.close()})();

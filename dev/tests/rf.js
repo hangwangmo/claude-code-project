@@ -1,0 +1,27 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+await p.evaluate(()=>{const b=document.querySelector('[data-act="fac0"]');if(b)b.click()}).then(()=>p.click('[data-act="story"]'));await p.waitForTimeout(200);
+const o=await p.evaluate(()=>{const g=window.__sf,C=g.camp,o={};C.dlgT=1e9;C.cr=1000;document.querySelector('[data-act="home"]').click();
+  const q=s=>document.querySelector(s),cl=s=>{const b=q(s);if(b&&!b.disabled){b.click();return true}return false};
+  o.e1=[cl('[data-do="ref:0:0"]'),cl('[data-do="ref:0:0"]'),!!q('[data-do="rsp:0"]')].join();o.cr1=C.cr;o.ref1=JSON.stringify(C.ref);
+  C.tech=['w1','d1','m1'];g.act('x');document.querySelector('[data-act="back"]').click();document.querySelector('[data-act="home"]').click();
+  o.e2=[cl('[data-do="ref:0:0"]'),cl('[data-do="ref:0:0"]')].join();o.cr2=C.cr;
+  C.tech=['w1','d1','m1','l1','e1','w2','d2','m4'];document.querySelector('[data-act="back"]').click();document.querySelector('[data-act="home"]').click();
+  o.e3=[cl('[data-do="ref:0:0"]'),cl('[data-do="ref:0:0"]'),cl('[data-do="rsp:0"]'),cl('[data-do="rsp:0"]'),cl('[data-do="ref:2:2"]')].join();o.cr3=C.cr;o.ref3=JSON.stringify(C.ref)+JSON.stringify(C.rsp);
+  document.getElementById('ov').scrollTo(0,99999);return o});
+console.log(JSON.stringify(o,null,1));await p.screenshot({path:'rf1.png'});
+// 전투 수치
+const run=async(ref,rsp,turn)=>{await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(250);return p.evaluate(([ref,rsp,turn])=>{const g=window.__sf;g.newCamp();const C=g.camp;C.seen=['pro'];C.dlgT=1e9;C.ref=ref;C.rsp=rsp;
+  const sys=18;for(const f of C.fl)if(f.side&&f.role==='strike')f.loc=22;C.fl.find(f=>f.side&&f.idx===1).loc=sys;for(const f of C.fl)if(!f.side&&f.idx<1)f.loc=sys;C.zt[sys]=0;g.endTurn();if(turn)C.turn=turn;g.startBattle();document.querySelector('#bpause').click();
+  const F=g.fleets,u=F.find(f=>!f.side&&!f.tr),e=F.find(f=>f.side&&!f.tr);return{u:[u.atk,u.def,u.mob,u.rm],e:[e.atk,e.def,e.mob,e.rm],comp:u.src.comp+'/'+e.src.comp}},[ref,rsp,turn])};
+const Z=()=>[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],B=await run(Z(),[0,0,0,0]);console.log('기준',JSON.stringify(B));
+const rt=(R)=>R.u.map((v,i)=>(v/B.u[i]).toFixed(4)).join(' ');
+let r=Z();r[0]=[3,0,0];console.log('전함 무장3  아군 atk/def/mob/rm',rt(await run(r,[0,0,0,0])));
+r=Z();for(const x of r){x[0]=3}console.log('전 함종 무장3',rt(await run(r,[0,0,0,0])));
+r=Z();for(const x of r){x[1]=2}console.log('전 함종 장갑2',rt(await run(r,[0,0,0,0])));
+r=Z();for(const x of r){x[2]=1}console.log('전 함종 기관1',rt(await run(r,[0,0,0,0])));
+console.log('전함 특수',rt(await run(Z(),[1,0,0,0])),' 순양 특수',rt(await run(Z(),[0,1,0,0])),' 구축 특수',rt(await run(Z(),[0,0,1,0])),' 항모 특수',rt(await run(Z(),[0,0,0,1])));
+const E18=await run(Z(),[0,0,0,0],18),E19=await run(Z(),[0,0,0,0],19);console.log('제국 18턴→19턴(기술 2→3개, 2세대) atk/def/mob/rm',E19.e.map((v,i)=>(v/E18.e[i]).toFixed(4)).join(' '));
+console.log(errs);await b.close()})();

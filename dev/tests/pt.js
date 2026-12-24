@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:760},deviceScaleFactor:2});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+await p.evaluate(()=>{const g=window.__sf;g.newCamp();g.camp.seen=['pro','first','kern','trion','helga','ceres','truce','inner','crumble'];g.camp.dlgT=1e9;g.renderAdm()});
+await p.screenshot({path:'pt2.png'});
+await p.evaluate(()=>{document.querySelector('[data-act="back"]').click()});
+await p.click('[data-act="lore"]');
+await p.addStyleTag({content:'.pf svg{width:150px!important;height:178px!important}'});
+await (await p.$('#box')).screenshot({path:'pt1.png',clip:undefined});
+console.log(errs);await b.close()})();

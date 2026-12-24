@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+await p.evaluate(()=>{const b=document.querySelector('[data-act="fac0"]');if(b)b.click()}).then(()=>p.click('[data-act="story"]'));await p.waitForTimeout(200);
+const R=await p.evaluate(()=>{const g=window.__sf,C=g.camp,o={};C.dlgT=1e9;C.rp=400;C.turn=12;
+  g.renderTech();const inc0=+document.querySelector('.ledger div:nth-child(2) b').textContent;
+  o.lockedG2=document.querySelector('[data-buy="w2"]').disabled;
+  g.buy('w2');o.w2blocked=!C.tech.includes('w2');
+  for(const k of['w1','d1','l1'])g.buy(k);o.era=document.querySelector('.ledger div:nth-child(3) b').textContent;
+  o.inc=[inc0,+document.querySelector('.ledger div:nth-child(2) b').textContent];
+  g.buy('w2');g.buy('e1');g.buy('e2');o.tech=C.tech.join();o.inc.push(+document.querySelector('.ledger div:nth-child(2) b').textContent);
+  g.buy('w3');o.w3blocked=!C.tech.includes('w3');
+  o.links=document.querySelectorAll('.tlk path').length+'/'+document.querySelectorAll('.tlk path.on').length;o.rp=C.rp;return o});
+console.log(JSON.stringify(R));
+await p.screenshot({path:'tk1.png'});
+console.log(errs);await b.close()})();

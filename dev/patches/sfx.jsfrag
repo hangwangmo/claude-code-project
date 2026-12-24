@@ -1,0 +1,33 @@
+const sfxLast={};let sfxBus=null,DIST=null;
+function sfxInit(){
+  // 효과음 버스: 압축기 + 잔향(합성 임펄스)
+  const cmp=AC.createDynamicsCompressor();cmp.threshold.value=-16;cmp.ratio.value=5;cmp.attack.value=.003;cmp.release.value=.25;cmp.connect(sfxG);
+  const len=AC.sampleRate*2.6|0,ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const k=i/len;lp+=((Math.random()*2-1)-lp)*(.55-.4*k);d[i]=lp*Math.pow(1-k,3.2)*(i<400?i/400:1)}}
+  const cv=AC.createConvolver(),wet=AC.createGain();cv.buffer=ir;wet.gain.value=.34;
+  sfxBus=AC.createGain();sfxBus.connect(cmp);sfxBus.connect(cv);cv.connect(wet);wet.connect(cmp);
+  DIST=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;DIST[i]=Math.tanh(x*3.2)}
+}
+function sdest(x){if(x==null||!AC.createStereoPanner)return sfxBus;const p=AC.createStereoPanner();p.pan.value=Math.max(-.8,Math.min(.8,(x-800)/900));p.connect(sfxBus);return p}
+function crunch(dest){const w=AC.createWaveShaper();w.curve=DIST;w.connect(dest);return w}
+function gate(n,gap,t){if(t-(sfxLast[n]||-9)<gap)return true;sfxLast[n]=t;return false}
+function sfx(n,x){
+  if(!AC||!sndOn||AC.state!=='running')return;if(!sfxBus)sfxInit();const t=AC.currentTime,R=Math.random;
+  if(n==='click'){noise(t,.025,.12,sfxG,'bandpass',3200);tone('sine',1250,t,.045,.07,sfxG,.002,900)}
+  else if(n==='order'){const d=sfxBus;noise(t,.05,.09,d,'bandpass',2400);tone('square',1180,t+.04,.07,.05,d,.004,0,2600);tone('square',1570,t+.12,.09,.05,d,.004,0,2600);noise(t+.2,.07,.06,d,'bandpass',2000)}
+  else if(n==='beam'){const d=sdest(x==null?400+R()*800:x),hv=R()<.3,f=hv?520+R()*200:1500+R()*1400,L=hv?.34:.17;
+    tone('sawtooth',f,t,L,hv?.05:.032,d,.004,f*(hv?.22:.16),hv?1800:4200);tone('square',f*1.51,t,L*.7,.014,d,.003,f*.3,3000);
+    noise(t,L*.8,hv?.05:.028,d,'bandpass',hv?900:3600,hv?260:1100);if(hv)tone('sine',130,t,.22,.16,d,.004,48)}
+  else if(n==='msl'){if(gate(n,.16,t))return;const d=sdest(x);noise(t,.5,.075,d,'bandpass',500+R()*200,2600);noise(t,.08,.07,d,'lowpass',400);tone('sine',170,t,.12,.08,d,.004,70)}
+  else if(n==='shd'){if(gate(n,.09,t))return;const d=sdest(x),f=2100+R()*1500;noise(t,.11,.05,d,'bandpass',f,f*.55);tone('sine',f*.5,t,.2,.03,d,.003,f*.42);tone('sine',f*.757,t,.14,.018,d,.003)}
+  else if(n==='hit'){if(gate(n,.1,t))return;const d=crunch(sdest(x));noise(t,.02,.2,d,'highpass',2500);noise(t+.005,.42+R()*.25,.24,d,'lowpass',1300+R()*600,130);tone('sine',115+R()*40,t,.32,.3,d,.004,38);
+    for(let i=0;i<4;i++)noise(t+.08+R()*.4,.03,.045,sfxBus,'bandpass',2500+R()*3500)}
+  else if(n==='boom'){const d=crunch(sdest(x));noise(t,.05,.5,d,'highpass',1800);noise(t+.01,3.2,.6,d,'lowpass',950,45);noise(t+.02,1.3,.3,d,'bandpass',420,90);
+    tone('sine',78,t,2.4,.7,sfxBus,.006,24);tone('triangle',150,t,.5,.3,d,.004,40);
+    for(let i=0;i<6;i++){const o=.25+R()*1.5;noise(t+o,.5,.2,d,'lowpass',700+R()*500,90);tone('sine',90+R()*40,t+o,.4,.25,sfxBus,.004,34)}
+    for(let i=0;i<14;i++)noise(t+.2+R()*2.4,.025+R()*.03,.05,sfxBus,'bandpass',2000+R()*5000)}
+  else if(n==='rout'){const d=sfxBus;for(let i=0;i<3;i++){tone('sawtooth',620,t+i*.34,.16,.045,d,.01,0,1700);tone('sawtooth',465,t+i*.34+.16,.16,.045,d,.01,0,1700)}}
+  else if(n==='good'){const d=sfxBus;[62,66,69,74].forEach((m,i)=>{tone('triangle',mf(m),t+i*.08,.3,.1,d);tone('sine',mf(m+12),t+i*.08,.22,.03,d)})}
+  else if(n==='win'){const d=sfxBus;[[62,0],[65,.18],[69,.36],[74,.54],[78,.9]].forEach(([m,o])=>{const l=m===78?1.6:.32;tone('sawtooth',mf(m),t+o,l,.08,d,.02,0,1900);tone('sawtooth',mf(m)*1.004,t+o,l,.05,d,.03,0,1500);tone('triangle',mf(m-12),t+o,l,.1,d)});noise(t+.9,1.2,.05,d,'highpass',5000)}
+  else if(n==='lose'){const d=sfxBus;[[69,0],[65,.4],[62,.8],[57,1.2]].forEach(([m,o])=>{const l=m===57?2:.6;tone('triangle',mf(m),t+o,l,.11,d,.03);tone('sine',mf(m-12),t+o,l,.1,d,.05)});tone('sine',55,t+1.2,2.2,.2,d,.2,40)}
+}

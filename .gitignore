@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+dev/tests/*.png
+dev/tests/t_*.html

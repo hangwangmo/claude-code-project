@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1280,height:800}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+await p.click('[data-sys="3"]');await p.waitForTimeout(1500);
+const a=await p.evaluate(()=>({st:window.__sf.ac&&window.__sf.ac.state}));
+await p.evaluate(()=>{const g=window.__sf;for(const n of['click','order','beam','hit','boom','rout','good','win','lose'])g.sfx(n);g.camp.fl.find(f=>f.side&&f.idx===5).loc=3;g.endTurn();g.startBattle()});
+await p.keyboard.press('a');await p.mouse.click(900,300);
+await p.waitForTimeout(5000);
+await p.click('#bsnd');const t1=await p.textContent('#bsnd');await p.click('#bsnd');const t2=await p.textContent('#bsnd');
+await p.screenshot({path:'snd.png'});
+console.log(JSON.stringify(a),t1,t2,errs);await b.close()})();

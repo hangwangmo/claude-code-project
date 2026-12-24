@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900},deviceScaleFactor:2});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+await p.click('[data-act="home"]');await p.click('[data-do="doc:0:air"]');
+await p.screenshot({path:'home2.png',fullPage:false});
+const y=await p.evaluate(()=>{document.querySelector('#ov').scrollTop=9999;return window.__sf.camp.fl[0].comp+' '+window.__sf.camp.cr});
+await p.screenshot({path:'home3.png'});
+await p.click('[data-act="back"]');
+await p.evaluate(()=>{const g=window.__sf;g.camp.fl.find(f=>f.side&&f.idx===5).loc=5;g.camp.fl.find(f=>f.side&&f.idx===0).loc=5;g.endTurn();g.startBattle()});
+await p.keyboard.press('a');await p.mouse.click(900,450);await p.keyboard.press('f');await p.keyboard.press('f');
+await p.waitForTimeout(6000);await p.keyboard.press(' ');
+await p.screenshot({path:'bat3.png',clip:{x:300,y:150,width:800,height:500}});
+const o=await p.evaluate(()=>{const g=window.__sf;const pf=g.fleets.map(f=>[f.name,f.src.comp,f.atk.toFixed(2),f.def.toFixed(2),f.mob.toFixed(2),f.rm.toFixed(2),f.wv]);let t=0;while(g.state==='play'&&t<900){g.step(.05);t+=.05}return {pf,end:g.state}});
+console.log(y,JSON.stringify(o),errs);await b.close()})();

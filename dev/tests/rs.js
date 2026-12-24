@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');
+await p.evaluate(()=>{const b=document.querySelector('[data-act="fac0"]');if(b)b.click()}).then(()=>p.click('[data-act="story"]'));await p.waitForTimeout(200);
+const shot=async(ref,rsp,name)=>{await p.evaluate(([ref,rsp])=>{const C=window.__sf.camp;C.dlgT=1e9;C.ref=ref;C.rsp=rsp;document.querySelector('[data-act="back"]')?.click();document.querySelector('[data-act="home"]').click();document.querySelector('.bpv').scrollIntoView({block:'center'})},[ref,rsp]);
+  const els=await p.$$('.bpv');const a=await els[0].boundingBox(),z=await els[3].boundingBox();await p.screenshot({path:name,clip:{x:a.x-4,y:a.y-34,width:z.x+z.width-a.x+8,height:a.height+40}})};
+await shot([[0,0,0],[0,0,0],[0,0,0],[0,0,0]],[0,0,0,0],'rs0.png');
+await shot([[3,0,0],[0,3,0],[0,0,3],[1,1,1]],[0,0,0,0],'rs1.png');
+await shot([[3,3,3],[3,3,3],[3,3,3],[3,3,3]],[1,1,1,1],'rs2.png');
+console.log(errs);await b.close()})();

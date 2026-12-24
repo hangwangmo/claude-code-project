@@ -1,0 +1,19 @@
+p='starfront.html';s=open(p).read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(a[:70],s.count(a)); s=s.replace(a,b)
+r("function portrait(side,a,rank,sz){\n  const A=(side?EA:PA)[a],sk=A.p[0],hr=A.p[1],stl=A.p[2],ex=A.p[3]||'',ac=side?C.empire:C.union,un=side?'#35302a':'#22406e',bg=side?'#231c12':'#101c30';",
+"const LEAD={chair:{n:'다린 오슬로',t:'평의회 의장',side:0,k:'chair',p:['#d8a985','#6b6f78','swept','g']},emp:{n:'마그누스 아르겐',t:'황제',side:1,k:'emp',p:['#e6cbb2','#e4e1da','short','b']}};\nfunction portrait(side,a,rank,sz,L){\n  const A=L||(side?EA:PA)[a],sk=A.p[0],hr=A.p[1],stl=A.p[2],ex=A.p[3]||'',ac=side?C.empire:C.union,un=L?(L.k==='emp'?'#4a1420':'#262b36'):side?'#35302a':'#22406e',bg=side?'#231c12':'#101c30';")
+r("aria-label=\"${A.n} ${RANK[rank]} 초상\">","aria-label=\"${A.n} ${L?L.t:RANK[rank]} 초상\">")
+r("<path d=\"M22 54L32 64L42 54\" fill=\"none\" stroke=\"${ac}\" stroke-width=\"2\"/><rect x=\"5\" y=\"61\" width=\"11\" height=\"4\" rx=\"1\" fill=\"${ac}\"/><rect x=\"48\" y=\"61\" width=\"11\" height=\"4\" rx=\"1\" fill=\"${ac}\"/>`+",
+"${!L?`<path d=\"M22 54L32 64L42 54\" fill=\"none\" stroke=\"${ac}\" stroke-width=\"2\"/><rect x=\"5\" y=\"61\" width=\"11\" height=\"4\" rx=\"1\" fill=\"${ac}\"/><rect x=\"48\" y=\"61\" width=\"11\" height=\"4\" rx=\"1\" fill=\"${ac}\"/>`:L.k==='chair'?`<path d=\"M22 54L32 67L42 54L38 53L32 60L26 53Z\" fill=\"#e9edf5\"/><path d=\"M30.5 60L32 76L33.5 60L32 58Z\" fill=\"${ac}\"/><path d=\"M22 54L27 76M42 54L37 76\" stroke=\"#161a22\" stroke-width=\"1.5\"/><circle cx=\"15\" cy=\"66\" r=\"2.2\" fill=\"${ac}\"/>`:`<path d=\"M10 60Q32 50 54 60L54 66Q32 56 10 66Z\" fill=\"#efe9dc\"/><g fill=\"#2a2320\"><circle cx=\"17\" cy=\"61\" r=\"1\"/><circle cx=\"25\" cy=\"58.5\" r=\"1\"/><circle cx=\"39\" cy=\"58.5\" r=\"1\"/><circle cx=\"47\" cy=\"61\" r=\"1\"/></g><path d=\"M32 58L32 76\" stroke=\"${ac}\" stroke-width=\"2.5\"/><circle cx=\"32\" cy=\"67\" r=\"3\" fill=\"${ac}\" stroke=\"#7a4d10\"/>`}`+")
+r("  for(let i=0;i<=rank;i++)v+=","  if(L&&L.k==='emp')v+=`<path d=\"M20 18L19 7L26 13L32 4L38 13L45 7L44 18Z\" fill=\"${ac}\" stroke=\"#7a4d10\" stroke-width=\".8\"/><rect x=\"20\" y=\"16.5\" width=\"24\" height=\"3\" fill=\"#c98a25\"/><circle cx=\"32\" cy=\"11\" r=\"1.6\" fill=\"#b3323a\"/><circle cx=\"24\" cy=\"14\" r=\"1\" fill=\"#dfe6f2\"/><circle cx=\"40\" cy=\"14\" r=\"1\" fill=\"#dfe6f2\"/><g stroke=\"#000\" opacity=\".22\" fill=\"none\"><path d=\"M22.5 36.5Q25 38 28 37.5\"/><path d=\"M36 37.5Q39 38 41.5 36.5\"/><path d=\"M27 25.5L37 25.5\"/></g>`;\n  if(L&&L.k==='chair')v+='<g stroke=\"#000\" opacity=\".2\" fill=\"none\"><path d=\"M27.5 25L36.5 25\"/><path d=\"M25.5 40Q26.5 42 27.5 43\"/></g>';\n  if(!L)for(let i=0;i<=rank;i++)v+=")
+# story portraits
+r("let curStory=null;const sp=x=>","const pf=w=>{const L=LEAD[w],A=L||(w[0]?EA:PA)[w[1]];return`<figure class=\"pf\">${L?portrait(L.side,0,0,66,L):portrait(w[0],w[1],A.r,66)}<figcaption class=\"${(L?L.side:w[0])?'e':'u'}\">${L?L.t:RANK[A.r]}<br><b>${A.n}</b></figcaption></figure>`},who=x=>x&&x.length?`<div class=\"row pfr\">${x.map(pf).join('')}</div>`:'';\nlet curStory=null;const sp=x=>")
+for k,w in [('pro',"['emp','chair',[0,0]]"),('first',"['chair']"),('kern',"[[0,2]]"),('trion',"['chair']"),('helga',"[[1,1]]"),('ceres',"['chair']"),('truce',"['chair','emp']"),('inner',"['emp',[0,0],[1,0]]"),('crumble',"['emp']")]:
+    r("{id:'%s',"%k,"{id:'%s',w:%s,"%(k,w))
+r("<h2>${st.t}</h2>${sp(st.x)}","<h2>${st.t}</h2>${who(st.w)}${sp(st.x)}")
+r("`<div class=\"tc\"><b>${x.t}</b>${sp(x.x)}</div>`","`<div class=\"tc\"><b>${x.t}</b>${who(x.w)}${sp(x.x)}</div>`")
+r("${sp(END[c.over])}","${who(c.over==='win'?['emp',[0,0]]:['emp'])}${sp(END[c.over])}")
+r(".st{",".pfr{gap:14px;align-items:flex-start}\n.pf{margin:0;display:flex;gap:8px;align-items:center;font-size:12px}\n.pf svg{border:1px solid var(--line);border-radius:4px}\n.pf b{font-size:13px;color:var(--ink)}\n.st{")
+open(p,'w').write(s);print('ok')

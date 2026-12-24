@@ -1,0 +1,51 @@
+const pips=(n,m)=>`<span class="pips" role="img" aria-label="${n} / ${m}">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+const STC=['#ffd9a0','#fff1c9','#cfe0ff','#ffb38a','#e9f0ff','#ffe6b0'],CLC=['#72b9ff','#7fd6a0','#f0ae45','#b9a4ff'];
+const CREST={u:'<circle cx="24" cy="24" r="20" fill="#0d2038" stroke="#72b9ff" stroke-width="2"/><path d="M24 8l4.2 10.6 11.3.8-8.7 7.3 2.8 11L24 31.600l-9.600 6.100 2.800-11-8.700-7.300 11.300-.8z" fill="#72b9ff"/><circle cx="24" cy="24" r="15.500" fill="none" stroke="#bfe2ff" stroke-width=".7" stroke-dasharray="1.5 2.5"/>',
+ e:'<path d="M24 3l18 7v14c0 11-8 17-18 21C14 41 6 35 6 24V10z" fill="#2a1806" stroke="#f0ae45" stroke-width="2"/><path d="M13 30l2.500-13 5 6.500L24 14l3.500 9.500 5-6.500L35 30z" fill="#f0ae45"/><rect x="13" y="32" width="22" height="3" fill="#f0ae45"/>',
+ a:'<path d="M24 3l18.200 10.500v21L24 45 5.800 34.500v-21z" fill="#10261f" stroke="#7fd6a0" stroke-width="2"/><path d="M24 12v24M12 18h24" stroke="#7fd6a0" stroke-width="2"/><path d="M12 18l-4 9h8zM36 18l-4 9h8z" fill="#7fd6a0"/><rect x="18" y="35" width="12" height="2.500" fill="#7fd6a0"/>',
+ b:'<circle cx="24" cy="24" r="20.500" fill="#1c1630" stroke="#b9a4ff" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="6.500" fill="none" stroke="#b9a4ff" stroke-width="1.200" transform="rotate(-28 24 24)"/><ellipse cx="24" cy="24" rx="17" ry="6.500" fill="none" stroke="#b9a4ff" stroke-width="1.200" transform="rotate(28 24 24)"/><circle cx="24" cy="24" r="4.500" fill="#e6dcff"/>'};
+const crest=(k,sz)=>`<svg class="crest" viewBox="0 0 48 48" width="${sz||48}" height="${sz||48}" aria-hidden="true">${CREST[k]}</svg>`;
+function renderHome(){
+  state='tech';const c=camp,P=c.fl.filter(f=>!f.side),bt=(act,lab,cost,ok)=>`<button data-do="${act}" ${ok&&c.cr>=cost?'':'disabled'}>${lab} · ${cost}</button>`;
+  const inc=crInc(),up=upkeep(),net=inc-up;
+  let h=`<div class="gov"><div class="govh">${crest('u',44)}<div><span class="eyebrow">세레스 공화연합 · 재무·군수 본부</span><h3>내정</h3></div><span class="sp"></span><button data-act="back">성계 지도로</button></div>`+
+   `<div class="ledger"><div><span>국고</span><b class="u">${c.cr}</b></div><div><span>성계 수입</span><b>+${inc}</b></div><div><span>함대 유지비</span><b class="e">−${up}</b></div><div class="${net<0?'neg':''}"><span>턴당 순수입</span><b>${net<0?'−':'+'}${Math.abs(net)}</b></div><div><span>보유 성계</span><b>${c.own.filter(o=>!o).length}<small> / ${SYS.length}</small></b></div><div><span>함대</span><b>${P.length}<small> / 5</small></b></div></div>`+
+   `<span class="eyebrow">성계 개발</span><div class="tree">`;
+  SYS.forEach((s,i)=>{if(c.own[i])return;const sr=srate(i,0),st=STC[(i*7+3)%6];
+    h+=`<div class="tc sysc"><div class="sh"><span class="pl" style="--st:${st};--hue:${(i*47)%360}"></span><div><b>${s.n}${s.cap?' <span>수도</span>':''}</b><span>${FT[s.t].b} ${s.tn||''}</span></div></div>`+
+     `<div class="ln"><span>산업</span>${pips(c.dev[i],5)}<span class="v">자금 +${c.dev[i]*5}/턴</span></div>`+
+     `<div class="ln"><span>방위 기지</span>${pips(c.base[i],3)}<span class="v">수비 시 방어 +${c.base[i]*10}%</span></div>`+
+     `<div class="ln"><span>물자 보급</span><span class="bar p"><i style="width:${Math.min(100,sr*2.5)}%"></i></span><span class="v">+${sr}/턴${c.dep[i]?' · 보급 기지':''}</span></div>`+
+     `<div class="row">${c.dev[i]<5?bt('dev:'+i,'산업 개발',40*c.dev[i],1):'<em>산업 최고</em>'}${c.base[i]<3?bt('base:'+i,'기지 증축',60*(c.base[i]+1),1):'<em>기지 최고</em>'}${s.cap?'':c.dep[i]?'<em>보급 기지 있음</em>':bt('depot:'+i,'보급 기지',50,1)}</div></div>`});
+  h+=`</div><span class="eyebrow">함대 보급</span><div class="tree">`;
+  for(const f of P){const D=docOf(f);
+    h+=`<div class="tc flc"><div class="who">${face(f,52)}<div><b>${fname(f)}</b><span class="rk">${RANK[rankOf(f)]} ${adm(f).n}</span><span>${SYS[f.loc].n} ${c.own[f.loc]?'(적지)':'주둔'}</span></div></div>`+
+     `<div class="ln"><span>병력</span><span class="bar s"><i style="width:${f.ships/f.full*100}%"></i></span><span class="v">${fmt(f.ships)} / ${fmt(f.full)}척</span></div>`+
+     `<div class="ln"><span>물자</span><span class="bar ${f.st<30?'d':'p'}"><i style="width:${f.st}%"></i></span><span class="v">물자 <b class="${f.st<30?'e':'u'}">${f.st}%</b></span></div>`+
+     `<div class="row">${bt('sup:'+f.idx,'긴급 보충 +10%',25,c.own[f.loc]===0&&f.ships<f.full)}${bt('lift:'+f.idx,'물자 수송 +35',30,f.st<100)}</div>`+
+     `<span class="comp" role="img" aria-label="편제 비율">${D.w.map((w,i)=>`<i style="flex:${w};background:${CLC[i]}"></i>`).join('')}</span><span>${D.n} — ${D.w.map((w,i)=>`<i class="dot" style="background:${CLC[i]}"></i>${CLS[i].n} ${Math.round(w*100)}%`).join(' · ')}</span>`+
+     `<div class="row">${Object.keys(DOC).filter(k=>DOC[k]!==D).map(k=>bt('doc:'+f.idx+':'+k,DOC[k].n,20,c.own[f.loc]===0)).join('')}</div></div>`}
+  if(P.length<5)h+=`<div class="tc flc new"><b>신규 함대 편성</b><span>수도 세레스에 8,000척 규모의 함대를 새로 편성합니다. 예비역 제독이 지휘합니다.</span><div class="row">${bt('newfl','편성',160,c.own[PCAP]===0)}</div></div>`;
+  h+=`</div><span class="eyebrow">함선 종류</span><div class="tree">${CLS.map((K,i)=>`<div class="tc bp"><b><i class="dot" style="background:${CLC[i]}"></i>${K.n}</b><div class="bpv"><img src="${CSPR[0][i].toDataURL()}" width="${K.w*8}" height="${K.h*8}" alt="${K.n} 그림"></div><span>${K.d}</span><div class="spec">${[['화력',K.atk],['방어',K.def],['속도',K.spd],['사거리',K.rng]].map(([n,v])=>`<span>${n}</span><span class="bar s"><i style="width:${Math.min(100,v/1.6*100)}%"></i></span><span class="v">×${v}</span>`).join('')}</div></div>`).join('')}</div>__NOTE__</div>`;
+  show(h,true);
+}
+function renderDip(){
+  state='tech';const c=camp,D=c.dip,free=!D.acted;
+  const bt=(act,lab,cost,ok)=>`<button data-do="${act}" ${ok&&free&&c.cr>=cost?'':'disabled'}>${lab} · ${cost}</button>`;
+  const chip=(on,t)=>`<em class="chip ${on?'on':''}">${t}</em>`;
+  let h=`<div class="gov dip"><div class="govh">${crest('u',44)}<div><span class="eyebrow">세레스 공화연합 · 평의회 외무위원회</span><h3>외교</h3></div><span class="sp"></span><span>자금 <b class="u">${c.cr}</b> · ${free?'이번 턴 외교 행동 가능':'이번 턴 외교 행동 완료'}</span><button data-act="back">성계 지도로</button></div>`+
+   (D.msg?`<div class="comm"><span class="eyebrow">외무위원회 통신문 · 제 ${c.turn} 턴</span><p>${D.msg}</p><span class="seal">${crest('u',34)}</span></div>`:'')+`<div class="tree">`;
+  for(const k of['a','b']){const P=D[k],I=POW[k],lv=P.rel>=75?'우호':P.rel>=60?'호의':P.rel>=40?'중립':'냉담';
+    h+=`<div class="tc dos ${k}"><div class="sh">${crest(k,54)}<div><b>${I.n}</b><span>중립국 · ${k==='a'?'상업 국가':'학술 자치령'}</span></div><em class="chip ${P.rel>=60?'on':P.rel<40?'bad':''}">${lv}</em></div>`+
+     `<div class="rel"><div class="relbar"><i style="width:${P.rel}%"></i><u style="left:40%"></u><u style="left:60%"></u><u style="left:75%"></u></div><div class="relax"><span style="left:40%">40 파기</span><span style="left:60%">60 협정</span><span style="left:75%">75 지원</span></div></div>`+
+     `<span>관계 ${P.rel} / 100 · 매 턴 1씩 식습니다</span>`+
+     `<div class="tl"><span><b>${I.p}</b>: ${I.pd} ${P.on?'':'(관계 60 이상)'}</span>${P.on?chip(1,'체결됨'):chip(0,'미체결')}</div><div class="tl"><span><b>${I.h}</b>: ${I.hd} (관계 75 이상, 관계 −15)</span>${chip(P.rel>=75,P.rel>=75?'가능':'관계 부족')}</div>`+
+     `<div class="row">${bt('envoy:'+k,'친선 사절 (+12)',30,P.rel<100)}${P.on?'':bt('pact:'+k,I.p,50,P.rel>=60)}${bt('aid:'+k,I.h,80,P.rel>=75)}</div></div>`}
+  h+=`<div class="tc dos e"><div class="sh">${crest('e',54)}<div><b>아르겐 제국</b><span>${LEAD.emp.t} ${LEAD.emp.n}</span></div><em class="chip ${D.truce?'on':'bad'}">${D.truce?'휴전 중':'교전 중'}</em></div>`+
+   `<div class="who">${portrait(1,0,0,60,LEAD.emp)}<div><span>${D.truce?'휴전이 '+D.truce+'턴 남았습니다. 그동안 제국 함대는 움직이지 않습니다.':'휴전이 성립하면 4턴 동안 제국 함대가 움직이지 않습니다. 아군 병력이 제국보다 많을수록 받아들일 가능성이 큽니다.'}</span></div></div>`+
+   (D.truce?`<div class="ln"><span>휴전 잔여</span>${pips(D.truce,4)}<span class="v">${D.truce}턴</span></div>`:'')+
+   `<span>휴전 중 제국령이나 제국 함대가 있는 성계에 들어가면 휴전이 깨지고 중립국과의 관계가 12씩 떨어집니다.</span>`+
+   `<div class="row">${bt('truce','휴전 제의',60,!D.truce&&!D.cd)}${D.cd&&!D.truce?`<span>${D.cd}턴 뒤 다시 제의 가능</span>`:''}</div></div></div>`+
+   `<p class="dim">외교 행동은 한 턴에 한 번만 할 수 있습니다. 관계가 40 아래로 떨어지면 맺어 둔 협정이 파기됩니다.</p></div>`;
+  show(h,true);
+}

@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/claude-code-project/StarFront.html');await p.waitForTimeout(300);
+await p.click('[data-act="fac1"]');await p.click('[data-act="story"]');
+await p.evaluate(()=>{const g=window.__sf,C=g.camp;C.dlgT=1e9;const sys=18;for(const f of C.fl)if(f.side&&f.role==='strike')f.loc=22;C.fl.find(f=>f.side&&f.idx===1).loc=sys;for(const f of C.fl)if(!f.side&&f.idx<2)f.loc=sys;C.zt[sys]=0;g.endTurn();g.startBattle();document.querySelector('#bpause').click();
+  for(let i=0;i<60;i++)g.step(.05);const F=g.fleets;F.filter(f=>!f.side&&!f.tr).forEach((f,k)=>{if(k===0){f.ships=1;f.morale=0}else{f.ships=f.max*.35;f.morale=0}});for(let i=0;i<900&&g.state==='play';i++)g.step(.05)});
+await p.waitForTimeout(400);await p.screenshot({path:'fl_res.png'});
+const r=await p.evaluate(()=>{const g=window.__sf,B=document.querySelector('#box'),cs=e=>getComputedStyle(e).backgroundImage.match(/rgb\([^)]*\)/)?.[0];return{state:g.state,text:B.innerText.slice(0,330).replace(/\n+/g,' / '),stamp:B.querySelector('.stamp')?.textContent,pBar:[...B.querySelectorAll('.ob.u .bar i')].map(cs),eBar:[...B.querySelectorAll('.ob.e .bar i')].map(cs),loss:[...B.querySelectorAll('.lossb .bar i')].map(cs)}});
+console.log(JSON.stringify(r,null,1));
+await p.evaluate(()=>document.querySelector('#box [data-act="next"],#box .primary')?.click());await p.waitForTimeout(300);
+console.log('이후:',await p.evaluate(()=>{const C=window.__sf.camp;return JSON.stringify({own18:C.own[18],pl:C.fl.filter(f=>!f.side).map(f=>f.idx+'@'+f.loc+':'+Math.round(f.ships)),log:C.log.slice(0,3)})}));
+console.log(errs);await b.close()})();

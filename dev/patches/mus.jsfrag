@@ -1,0 +1,50 @@
+function mkIR(sec,pw){const len=AC.sampleRate*sec|0,ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const k=i/len;lp+=((Math.random()*2-1)-lp)*(.55-.4*k);d[i]=lp*Math.pow(1-k,pw)*(i<400?i/400:1)}}return ir}
+// 악기 합성: 겹친 톱니파 + 필터 엔벌로프 + 비브라토
+function ins(m,t,dur,v,o){
+  const g=AC.createGain(),fl=AC.createBiquadFilter(),a=o.a||.02,rl=o.r||.2,f=mf(m),e=t+dur;
+  fl.type='lowpass';fl.Q.value=o.q||.6;fl.frequency.setValueAtTime(o.lp0||o.lp,t);if(o.lp0){fl.frequency.linearRampToValueAtTime(o.lp,t+(o.la||a));fl.frequency.linearRampToValueAtTime(o.lp1||o.lp*.7,e)}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);if(o.dec)g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*o.dec),e);else g.gain.setValueAtTime(v,Math.max(t+a,e));g.gain.exponentialRampToValueAtTime(.0001,e+rl);
+  let lfo=null,lg=null;if(o.vib){lfo=AC.createOscillator();lg=AC.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*o.vib,t+Math.min(.5,dur*.6));lfo.connect(lg);lfo.start(t);lfo.stop(e+rl+.05)}
+  for(const dt of o.det||[0]){const os=AC.createOscillator();os.type=o.w||'sawtooth';os.frequency.value=f;os.detune.value=dt;if(lg)lg.connect(os.frequency);os.connect(fl);os.start(t);os.stop(e+rl+.05)}
+  fl.connect(g);g.connect(musicG);
+}
+const STR={det:[-9,0,8],lp:1500,a:.7,r:1.2},CEL={det:[-6,5],lp:620,a:.5,r:1},HRN={det:[-4,4],lp0:320,lp:1250,lp1:800,la:.18,a:.09,r:.35,vib:.005,q:1.2},
+ HRP={w:'triangle',det:[0],lp0:3800,lp:900,la:.5,a:.004,dec:.03,r:.3},STC={det:[-7,6],lp0:2600,lp:900,la:.12,a:.008,dec:.12,r:.06},
+ BRS={det:[-6,0,6],lp0:500,lp:2300,lp1:1300,la:.07,a:.035,r:.22,vib:.004,q:1.4},TUB={det:[-5,5],lp0:260,lp:520,la:.15,a:.08,r:.4};
+function drum(t,f,v,len){tone('sine',f,t,len,v,musicG,.004,f*.42);noise(t,len*.5,v*.5,musicG,'lowpass',f*5,f*1.2);noise(t,.012,v*.35,musicG,'highpass',2500)}
+function snr(t,v){noise(t,.11,v,musicG,'bandpass',1900);noise(t,.07,v*.6,musicG,'highpass',4500);tone('triangle',190,t,.07,v*.5,musicG,.003,140)}
+function swell(t,len,v){const sr=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();sr.buffer=NB;sr.loop=true;fl.type='highpass';fl.frequency.value=4200;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+len);g.gain.exponentialRampToValueAtTime(.0001,t+len+1.8);sr.connect(fl);fl.connect(g);g.connect(musicG);sr.start(t);sr.stop(t+len+1.9)}
+function sched(){
+  if(!AC||AC.state!=='running'||!sndOn)return;
+  const want=state==='play'?'battle':'map';
+  if(want!==musMode||nextT<AC.currentTime-1){musMode=want;nextT=AC.currentTime+.08;bar=0}
+  while(nextT<AC.currentTime+.5){
+    const t=nextT,b=bar%8,cyc=(bar/8|0)%2;
+    if(musMode==='map'){
+      const c=CHD[MAPP[b]],B=1.2;
+      for(const n of c)ins(n+12,t,4.4,.024,STR);ins(c[3]+24,t,4.4,.009,STR);
+      ins(c[0],t,4.5,.075,CEL);ins(c[0]-12,t,4.5,.06,CEL);
+      const ar=[c[1],c[2],c[3],c[2]+12,c[3]+12,c[2]+12,c[3],c[2]];
+      ar.forEach((n,i)=>ins(n+12,t+i*.6,1.3,cyc||i%2===0?.05:.028,HRP));
+      for(const[o,n,d]of MMEL[b]){ins(n-(cyc?0:12),t+o*B,d*B*.92,.06,HRN);if(cyc)ins(n+12,t+o*B,d*B*.9,.014,STR)}
+      if(b%4===0){drum(t,62,.3,1.1);drum(t+.14,62,.12,.9)}
+      if(b%4===3)swell(t+2.6,2.2,.03);
+      nextT+=4.8;
+    }else{
+      const c=CHD[BATP[b]];
+      for(const n of c)ins(n+12,t,1.75,.017,{det:[-9,0,8],lp:1900,a:.12,r:.3});
+      ins(c[0]-12,t,1.8,.07,TUB);
+      const pat=[0,.25,.375,.5,.75,.875,1,1.25,1.375,1.5,1.75,1.875];
+      pat.forEach((o,i)=>{const acc=o%.5===0;ins(c[0],t+o,.13,acc?.075:.045,STC);ins(c[0]+(i%3===2?7:12),t+o,.13,acc?.04:.026,STC)});
+      for(const o of b%2?[0,.75,1,1.5,1.75]:[0,.75,1,1.5])drum(t+o,o===0?58:74,o===0?.5:.3,.42);
+      for(const o of[.5,1.5])snr(t+o,.085);
+      if(b%4===3)for(let i=0;i<8;i++)snr(t+1+i*.125,.03+i*.011);
+      for(const[o,n,d]of BMEL[b]){ins(n,t+o,d*.9,.05,BRS);ins(n-12,t+o,d*.9,.04,BRS);if(cyc)ins(n+12,t+o,d*.9,.012,STR)}
+      if(b===0){noise(t,2.2,.07,musicG,'highpass',5200);drum(t,48,.55,1.2)}
+      if(b===7)swell(t+.6,1.4,.05);
+      nextT+=2;
+    }
+    bar++;
+  }
+}
