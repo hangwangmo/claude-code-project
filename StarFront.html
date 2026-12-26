@@ -380,6 +380,15 @@ td.e{color:var(--empire)}
 .zr{font-size:12px;gap:6px;flex-wrap:wrap;align-items:center}
 .zr button{padding:3px 8px;font-size:12px}
 .node s{text-decoration:none;color:var(--danger);font-size:10px}
+.node u.rs,#panel u.rs{font-weight:700;text-decoration:none;border:1px solid currentColor;border-radius:2px;font-size:9px;padding:0 2px;line-height:1.3}
+u.rs.m,.rsl.m,.ledger b.rm{color:#ffb36b} u.rs.c,.rsl.c,.ledger b.rc{color:#7ff0e0}
+u.rs.m{background:rgba(255,179,107,.16)} u.rs.c{background:rgba(127,240,224,.14)}
+.node i var.pln{position:absolute;right:-12px;bottom:-4px;width:8px;height:8px;border-radius:50%}
+.node.cap i var.pln{right:-16px}
+var.pln.m,.pl.rp.m{background:radial-gradient(circle at 35% 30%,#ffe0b8,#c0702c 55%,#3a1c08)!important;box-shadow:0 0 6px #ffb36b}
+var.pln.c,.pl.rp.c{background:radial-gradient(circle at 35% 30%,#e6fffb,#2fb8a6 55%,#06332e)!important;box-shadow:0 0 6px #7ff0e0}
+.resc.foe{opacity:.72} .resc.m{border-left:2px solid #ffb36b} .resc.c{border-left:2px solid #7ff0e0}
+.ledger b small{font-size:12px;color:var(--dim);font-weight:400}
 .node em.q{background:var(--line);color:var(--dim)}
 .mk{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);pointer-events:none}
 #panel{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:4px;padding:10px;min-height:76px}
@@ -670,8 +679,14 @@ const ebase=()=>ETECH.slice(0,Math.floor((camp.turn-1)/6)),EUQ=[['u1','u2','u3',
 const has=(side,k)=>(side?etech():camp.tech).includes(k);
 const income=()=>{const L=linked(0);return camp.own.reduce((t,o,i)=>t+(o===0&&L[i]?1+(fa(i).rp||0):0),0)+2+(camp.dip.b.on?4:0)+(camp.tech.includes('e2')?4:0)+(eraOf(camp.tech.length)-1)*2};
 const crInc=()=>{const L=linked(0);return camp.own.reduce((t,o,i)=>t+(o===0&&L[i]?camp.dev[i]*5+(fa(i).cr||0):0),0)+(camp.dip.a.on?15:0)+(camp.tech.includes('u2')?8:0)};
+const MKT={bm:[30,24],bc:[40,32],sm:12,sc:16};
+const RSN={m:'금속',c:'결정'},RSD={m:'티타늄 광석 행성',c:'에테르 결정 행성'},MNC=[40,70,110],TCY=[10,18,28,40],RFM=[10,18,28],r1=v=>Math.round(v*10)/10;
+const mineOn=i=>camp.own[i]===0&&!!SYS[i].res&&camp.mine[i]>0&&!(camp.zp[i]&2);
+const resInc=k=>{const L=linked(0);return SYS.reduce((t,s,i)=>t+(s.res&&s.res.k===k&&L[i]&&mineOn(i)?s.res.r*camp.mine[i]:0),0)+(camp.own[PCAP]===0?(k==='m'?3:2):0)};
+const eDep=()=>SYS.reduce((t,s,i)=>t+(s.res&&s.res.k==='m'&&camp.own[i]===1?1:0),0),eRep=()=>clamp(.7+.1*eDep(),.7,1.2);
+const tcy=t=>TCY[t.g-1],canRes=t=>camp.rp>=t.c&&camp.cy>=tcy(t);
 const POW={a:{n:'오르도바 상업동맹',p:'통상 협정',pd:'자금 +15/턴',h:'용병 고용',hd:'병력이 가장 부족한 함대에 3,000척 증원'},b:{n:'하임 학술원 자치령',p:'기술 교류',pd:'연구 점수 +4/턴',h:'연구 자료 구매',hd:'연구 점수 +25'}};
-function fill(c){c.dep=c.dep||SYS.map(()=>0);for(const f of c.fl)if(f.st==null)f.st=100;c.rel=c.rel||{};c.seen=c.seen||[];c.zp=c.zp||SYS.map(()=>0);if(!c.zv){c.zp=c.zp.map(n=>(1<<n)-1);c.zv=2}c.zt=c.zt||SYS.map(()=>null);for(const f of c.fl)f.comp=f.comp||(f.side?EDOC[f.a]:PDOC[f.a])||'bal';if(c.cr==null)c.cr=60;c.dev=c.dev||SYS.map(s=>s.cap?3:1);c.base=c.base||SYS.map((s,i)=>s.cap?3:Math.max(s.b||0,[1,2,21,22].includes(i)?1:0));c.dip=c.dip||{a:{rel:50,on:false},b:{rel:50,on:false},truce:0,cd:0,acted:false,msg:''}}
+function fill(c){c.dep=c.dep||SYS.map(()=>0);for(const f of c.fl)if(f.st==null)f.st=100;c.rel=c.rel||{};c.seen=c.seen||[];c.zp=c.zp||SYS.map(()=>0);if(!c.zv){c.zp=c.zp.map(n=>(1<<n)-1);c.zv=2}c.zt=c.zt||SYS.map(()=>null);for(const f of c.fl)f.comp=f.comp||(f.side?EDOC[f.a]:PDOC[f.a])||'bal';if(c.cr==null)c.cr=60;if(c.mt==null){c.mt=40;c.cy=20}c.mine=c.mine||SYS.map((s,i)=>s.res?(s.o===1||i===3||i===4?1:0):0);c.dev=c.dev||SYS.map(s=>s.cap?3:1);c.base=c.base||SYS.map((s,i)=>s.cap?3:Math.max(s.b||0,[1,2,21,22].includes(i)?1:0));c.dip=c.dip||{a:{rel:50,on:false},b:{rel:50,on:false},truce:0,cd:0,acted:false,msg:''}}
 
 // ---------- 진영 ----------
 let FAC=0,pickFirst=false;
@@ -690,6 +705,7 @@ const FADM=(()=>{const U=(i,o)=>({...PA[i],...o}),X=(i,o)=>({...EA[i],...o});ret
  {pl:PA.slice(),en:[U(0,{l:90,a:88,d:82,m:78,r:4}),U(2,{l:70,a:60,d:88,m:55,r:3}),U(1,{l:65,a:85,d:60,m:65,r:2}),U(4,{l:65,a:68,d:68,m:65,r:2}),U(3,{l:60,a:66,d:66,m:88,r:1}),U(5,{l:55,a:62,d:62,m:60,r:1})]},
  {pl:[X(0,{l:85,a:78,d:75,m:65,r:2}),X(2,{l:65,a:90,d:55,m:75,r:1}),X(1,{l:72,a:60,d:92,m:55,r:2}),X(4,{l:60,a:68,d:60,m:95,r:0}),X(3,{l:78,a:70,d:70,m:70,r:1}),X(5,{l:55,a:60,d:60,m:60,r:0}),
    {n:'헬렌 오스트',l:55,a:60,d:60,m:60,r:0,p:['#edd0b6','#6b4a2a','long'],q:6,f:1},{n:'기드온 라크',l:55,a:60,d:60,m:60,r:0,p:['#c79468','#2a2a2e','crew','b'],q:7,f:1}],en:EA.slice()}]})();
+for(const[i,k,q]of[[3,'m',2],[6,'m',2],[12,'m',3],[4,'c',2],[9,'c',2],[10,'c',3]]){SYS[i].res={k,r:q};SYS[SYS.length-1-i].res={k,r:q}}
 const SYS0=SYS.map(s=>({...s})),EDGES0=EDGES.map(e=>e.slice());
 function setFac(f){
   f=f?1:0;FAC=f;const n=SYS0.length-1;
@@ -972,7 +988,7 @@ function renderMap(){
   const sl=(document.querySelector('.mapwrap')||{}).scrollLeft||0,stp=$('ov').scrollTop;
   for(const f of[...fsel])if(!mine.includes(f))fsel.delete(f);
   const tgt=fsel.size?reach(ssel):[];
-  let h=`<div class="row"><button class="primary" data-act="end">턴 종료</button><button data-act="tech">기술 연구 · ${c.rp}점${TECH.some(t=>!c.tech.includes(t.k)&&c.rp>=t.c&&(t.r||[]).every(k=>c.tech.includes(k)))?' · 연구 가능':''}</button><button data-act="adm">제독 · 전리품${c.fl.some(f=>!f.side&&f.pt)?' · 육성 가능':''}</button><button data-act="home">내정 · 자금 ${c.cr}</button><button data-act="dip">외교${c.dip.truce?' · 휴전 '+c.dip.truce+'턴':''}</button><button data-act="lore">전사</button><span class="sp"></span><button data-act="save">저장 · 불러오기</button><button data-act="new">${armNew?'진행 중인 전역을 버립니까?':'새 전역'}</button></div><div class="mapwrap"><div id="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`;
+  let h=`<div class="row"><button class="primary" data-act="end">턴 종료</button><button data-act="tech">기술 연구 · ${c.rp}점${TECH.some(t=>!c.tech.includes(t.k)&&canRes(t)&&era(0)>=t.g&&(t.r||[]).every(k=>c.tech.includes(k)))?' · 연구 가능':''}</button><button data-act="adm">제독 · 전리품${c.fl.some(f=>!f.side&&f.pt)?' · 육성 가능':''}</button><button data-act="home">내정 · 자금 ${c.cr} · 금속 ${Math.floor(c.mt)} · 결정 ${c.cy}</button><button data-act="dip">외교${c.dip.truce?' · 휴전 '+c.dip.truce+'턴':''}</button><button data-act="lore">전사</button><span class="sp"></span><button data-act="save">저장 · 불러오기</button><button data-act="new">${armNew?'진행 중인 전역을 버립니까?':'새 전역'}</button></div><div class="mapwrap"><div id="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`;
   h+=`<defs><filter id="mb" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.6 5.6"/></filter></defs><g filter="url(#mb)">`;
   SYS.forEach((s,i)=>{h+=`<ellipse cx="${s.x}" cy="${s.y}" rx="${s.cap?9:6.5}" ry="${(s.cap?9:6.5)*2.17}" fill="${c.own[i]?C.empire:C.union}" opacity="${L[i]||LE[i]?.13:.06}"/>`;
     if(s.neb)h+=`<ellipse cx="${s.x+1.2}" cy="${s.y-2}" rx="3.4" ry="6.5" fill="#b07cf0" opacity=".5"/><ellipse cx="${s.x-1.5}" cy="${s.y+2.5}" rx="2.4" ry="4.6" fill="#e070b0" opacity=".35"/>`});
@@ -988,12 +1004,12 @@ function renderMap(){
   h+=`</svg>${mk}<span class="tag u" style="left:10px">${FFULL[FAC]}</span><span class="tag e" style="right:10px">${FFULL[1-FAC]}</span>`;
   SYS.forEach((s,i)=>{
     const pu=at(i,0),pe=at(i,1);
-    h+=`<button class="node o${c.own[i]}${s.cap?' cap':''}${ssel===i?' sel':''}${tgt.includes(i)?' adj':''}" style="left:${s.x}%;top:${s.y}%;--st:${['#ffd9a0','#fff1c9','#cfe0ff','#ffb38a','#e9f0ff','#ffe6b0'][(i*7+3)%6]}" data-sys="${i}"><i></i><span class="nm"><u>${FT[s.t].b}</u>${s.n}${s.ast?' ◌':''}${s.neb?' ≋':''}${c.dep[i]&&c.own[i]===0?'<u>補</u>':''}${c.own[i]===0&&blk(i,0)?'<s>봉쇄</s>':c.own[i]===0&&!L[i]?'<s>고립</s>':''}${c.zp[i]?`<b class="zp ${c.own[i]?'u':'e'}">${zcnt(i)}/${ZN(i)}</b>`:''}</span><span class="ch">${pu.length?`<em class="u">${pu.length}함대 ${kf(sumAt(i,0))}${pu.some(f=>f.st<30)?' · 물자!':''}</em>`:''}${pe.length&&vis[i]?`<em class="e">${pe.length}함대 ${kf(sumAt(i,1))}</em>`:''}${vis[i]?'':'<em class="q">?</em>'}</span></button>`});
+    h+=`<button class="node o${c.own[i]}${s.cap?' cap':''}${ssel===i?' sel':''}${tgt.includes(i)?' adj':''}" style="left:${s.x}%;top:${s.y}%;--st:${['#ffd9a0','#fff1c9','#cfe0ff','#ffb38a','#e9f0ff','#ffe6b0'][(i*7+3)%6]}" data-sys="${i}"><i>${s.res?`<var class="pln ${s.res.k}"></var>`:''}</i><span class="nm"><u>${FT[s.t].b}</u>${s.res?`<u class="rs ${s.res.k}">${RSN[s.res.k][0]}${c.own[i]===0?c.mine[i]:''}</u>`:''}${s.n}${s.ast?' ◌':''}${s.neb?' ≋':''}${c.dep[i]&&c.own[i]===0?'<u>補</u>':''}${c.own[i]===0&&blk(i,0)?'<s>봉쇄</s>':c.own[i]===0&&!L[i]?'<s>고립</s>':''}${c.zp[i]?`<b class="zp ${c.own[i]?'u':'e'}">${zcnt(i)}/${ZN(i)}</b>`:''}</span><span class="ch">${pu.length?`<em class="u">${pu.length}함대 ${kf(sumAt(i,0))}${pu.some(f=>f.st<30)?' · 물자!':''}</em>`:''}${pe.length&&vis[i]?`<em class="e">${pe.length}함대 ${kf(sumAt(i,1))}</em>`:''}${vis[i]?'':'<em class="q">?</em>'}</span></button>`});
   h+=`</div></div><div id="panel">`;
-  if(ssel===null)h+=`<span class="dim">아군 함대가 있는 성계를 누르고, 이어서 항로로 이어진 이웃 성계를 누르면 그 함대가 다음 턴에 이동합니다. 적과 같은 성계에 들어가면 전투가 벌어집니다. 자국령 안에서는 한 턴에 두 칸까지 갈 수 있습니다.<br>성계는 외곽 항로 · 시설 · 주성의 세 지역(수도는 네 지역)으로 나뉘고, 적 성계를 누르면 어느 지역을 칠지 고를 수 있습니다. 수비 함대가 없거나 전투에서 이기면 한 턴에 한 지역을 장악하며, 주성(수도)을 차지하면 성계가 넘어옵니다. 앞 지역을 건너뛰는 강습은 빠르지만 대가가 있습니다: 전투에서는 건너뛴 지역마다 수비 측 방어 +10%, 침공 측은 물자 70%로 시작하고 외곽 항로가 없으면 보급부대도 없습니다. 수비 함대가 없는 곳을 강습해도 건너뛴 지역마다 병력의 4%(방위 기지 레벨마다 배로)를 잃습니다. 외곽 전투에서는 방위 기지가 수비를 돕지 못하고, 시설 지역을 빼앗긴 성계는 수입·보충 같은 특징이 멈춥니다. 침공 함대가 물러나면 지역은 한 턴에 하나씩 원래 주인에게 돌아갑니다.<br>본진에 가까울수록 지키는 쪽이 유리합니다. 수도는 수비 측 방어 +30%, 수도에서 한 칸은 +20%, 두 칸은 +10%이고, 침공한 쪽은 같은 비율로 물자를 더 빨리 씁니다. 수도와 그 이웃 성계에는 처음부터 방위 기지가 있고, 보충도 수도 20% · 한 칸 16% · 두 칸 12% · 그 밖 8%로 본진 쪽이 빠릅니다. 수도로 들어가는 항로는 양쪽 모두 두 갈래뿐입니다.<br><b>보급</b> 굵은 실선이 수도와 이어진 보급선이고, 가는 점선은 끊긴 항로입니다. 수도와 이어지지 않은 성계는 수입이 끊깁니다. 적 함대만 있는 성계는 봉쇄되어 보급선이 그곳을 지나지 못하므로, 후방 한 곳을 습격당하면 그 너머 전체가 끊길 수 있습니다. 적국령도 똑같습니다. 함대마다 물자(0–100%)가 있습니다. 보급선이 닿는 자국령에서는 매 턴 차오르고(수도 +50, 보급 기지 +40, 그 밖은 수도에서 멀수록 +30에서 +10까지 줄고, 조선소는 1.5배, 이동한 턴은 절반), 보급선 옆 적지에서는 −6, 보급선에서 떨어지면 −20, 적지로 이동하면 −6이 더 줄고, 전투를 치르면 −15입니다. 물자는 전투 시작 물자와 회복 한도가 되고, 30% 아래면 사기 85로 시작하고 보충이 절반, 20% 아래면 보급부대가 나오지 못하며, 0%면 매 턴 병력의 6%를 잃습니다. 적 시설 지역을 장악하면 물자 +20, 적 보급부대를 궤멸시키고 이기면 +15입니다. 적 함대는 아군 성계나 함대에 인접한 곳에서만 보이고, 그 밖은 ?로 표시됩니다.<br>성계마다 고유한 특징이 있습니다. 이름 앞 글자가 그 표시이고, 성계를 누르면 효과가 나옵니다: 도 수도 · 공 공업 · 광 광산 · 항 무역항 · 연 연구 · 조 조선소 · 학 사관학교 · 관 관측소 · 곡 곡창 · 요 요새 · 포 궤도 포대 · 훈 훈련장 · 폭 이온 폭풍 · 중 중력권 · 풍 항성풍 · ◌ 소행성대 · ≋ 성운</span>`;
+  if(ssel===null)h+=`<span class="dim">아군 함대가 있는 성계를 누르고, 이어서 항로로 이어진 이웃 성계를 누르면 그 함대가 다음 턴에 이동합니다. 적과 같은 성계에 들어가면 전투가 벌어집니다. 자국령 안에서는 한 턴에 두 칸까지 갈 수 있습니다.<br>성계는 외곽 항로 · 시설 · 주성의 세 지역(수도는 네 지역)으로 나뉘고, 적 성계를 누르면 어느 지역을 칠지 고를 수 있습니다. 수비 함대가 없거나 전투에서 이기면 한 턴에 한 지역을 장악하며, 주성(수도)을 차지하면 성계가 넘어옵니다. 앞 지역을 건너뛰는 강습은 빠르지만 대가가 있습니다: 전투에서는 건너뛴 지역마다 수비 측 방어 +10%, 침공 측은 물자 70%로 시작하고 외곽 항로가 없으면 보급부대도 없습니다. 수비 함대가 없는 곳을 강습해도 건너뛴 지역마다 병력의 4%(방위 기지 레벨마다 배로)를 잃습니다. 외곽 전투에서는 방위 기지가 수비를 돕지 못하고, 시설 지역을 빼앗긴 성계는 수입·보충 같은 특징이 멈춥니다. 침공 함대가 물러나면 지역은 한 턴에 하나씩 원래 주인에게 돌아갑니다.<br>본진에 가까울수록 지키는 쪽이 유리합니다. 수도는 수비 측 방어 +30%, 수도에서 한 칸은 +20%, 두 칸은 +10%이고, 침공한 쪽은 같은 비율로 물자를 더 빨리 씁니다. 수도와 그 이웃 성계에는 처음부터 방위 기지가 있고, 보충도 수도 20% · 한 칸 16% · 두 칸 12% · 그 밖 8%로 본진 쪽이 빠릅니다. 수도로 들어가는 항로는 양쪽 모두 두 갈래뿐입니다.<br><b>자원</b> 이름 옆에 <u class="rs m">금</u>·<u class="rs c">결</u> 표시가 붙은 성계에는 자원 행성이 있습니다(숫자는 채굴 기지 단계). 내정에서 채굴 기지를 지으면 매 턴 금속과 결정이 들어옵니다. 금속은 함선 보충·건조·개조·기지 건설에, 결정은 기술 연구와 특수 개장에 씁니다. 풍부한 광상은 전선 한가운데에 있고, 적의 자원 성계를 점령하면 채굴 기지 Lv 1을 그대로 넘겨받습니다. 보급선이 끊기거나 시설 지역을 빼앗긴 성계는 채굴이 멈춥니다.<br><b>보급</b> 굵은 실선이 수도와 이어진 보급선이고, 가는 점선은 끊긴 항로입니다. 수도와 이어지지 않은 성계는 수입이 끊깁니다. 적 함대만 있는 성계는 봉쇄되어 보급선이 그곳을 지나지 못하므로, 후방 한 곳을 습격당하면 그 너머 전체가 끊길 수 있습니다. 적국령도 똑같습니다. 함대마다 물자(0–100%)가 있습니다. 보급선이 닿는 자국령에서는 매 턴 차오르고(수도 +50, 보급 기지 +40, 그 밖은 수도에서 멀수록 +30에서 +10까지 줄고, 조선소는 1.5배, 이동한 턴은 절반), 보급선 옆 적지에서는 −6, 보급선에서 떨어지면 −20, 적지로 이동하면 −6이 더 줄고, 전투를 치르면 −15입니다. 물자는 전투 시작 물자와 회복 한도가 되고, 30% 아래면 사기 85로 시작하고 보충이 절반, 20% 아래면 보급부대가 나오지 못하며, 0%면 매 턴 병력의 6%를 잃습니다. 적 시설 지역을 장악하면 물자 +20, 적 보급부대를 궤멸시키고 이기면 +15입니다. 적 함대는 아군 성계나 함대에 인접한 곳에서만 보이고, 그 밖은 ?로 표시됩니다.<br>성계마다 고유한 특징이 있습니다. 이름 앞 글자가 그 표시이고, 성계를 누르면 효과가 나옵니다: 도 수도 · 공 공업 · 광 광산 · 항 무역항 · 연 연구 · 조 조선소 · 학 사관학교 · 관 관측소 · 곡 곡창 · 요 요새 · 포 궤도 포대 · 훈 훈련장 · 폭 이온 폭풍 · 중 중력권 · 풍 항성풍 · ◌ 소행성대 · ≋ 성운</span>`;
   else{
     const s=SYS[ssel],en=vis[ssel]?at(ssel,1):[];
-    h+=`<div class="row"><b>${s.n}</b><span class="${c.own[ssel]?'e':'u'}">${(c.own[ssel]?eN():pN())+'령'}${s.cap?' · 수도':''}${c.own[ssel]===0&&!L[ssel]?' · 고립(수입 없음)':''}</span><span class="u">${s.tn} — ${FT[s.t].d}</span><span class="dim">${s.ast?'소행성대 전장':s.neb?'성운 전장':'개활 공간'} · 산업 Lv ${c.dev[ssel]} · 방위 기지 Lv ${c.base[ssel]} · 본진 거리 ${hdist(ssel)}칸${hb(ssel)?` · 본진 방어권: 수비 측 방어 +${hb(ssel)*100|0}%, 침공 측 물자 소모 +${hb(ssel)*100|0}%`:''} · 대기 시 매 턴 보충 ${Math.round(8+hb(ssel)*40)}%</span></div><div class="row zr"><span class="dim">${c.own[ssel]?'공격 지역':'지역'}</span>${c.own[ssel]?zbtn(ssel):Array.from({length:ZN(ssel)},(_,k)=>`<span class="${zh(ssel,k)?'e':'dim'}">${zname(ssel,k)}${zh(ssel,k)?' (적 장악)':''}</span>`).join('<span class="dim">·</span>')}${c.zp[ssel]&2?'<span class="dim">· 시설 지역을 빼앗겨 성계 특징 정지</span>':''}</div><div class="row">`;
+    h+=`<div class="row"><b>${s.n}</b><span class="${c.own[ssel]?'e':'u'}">${(c.own[ssel]?eN():pN())+'령'}${s.cap?' · 수도':''}${c.own[ssel]===0&&!L[ssel]?' · 고립(수입 없음)':''}</span><span class="u">${s.tn} — ${FT[s.t].d}</span>${s.res?`<span class="rsl ${s.res.k}">${RSD[s.res.k]} · 매장 ${s.res.r>2?'풍부':'보통'}${c.own[ssel]?' · 점령하면 채굴 기지 Lv 1을 접수':c.mine[ssel]?` · 채굴 기지 Lv ${c.mine[ssel]} · ${mineOn(ssel)&&L[ssel]?RSN[s.res.k]+' +'+s.res.r*c.mine[ssel]+'/턴':'채굴 중단'}`:' · 미개발 (내정에서 채굴 기지 건설)'}</span>`:''}<span class="dim">${s.ast?'소행성대 전장':s.neb?'성운 전장':'개활 공간'} · 산업 Lv ${c.dev[ssel]} · 방위 기지 Lv ${c.base[ssel]} · 본진 거리 ${hdist(ssel)}칸${hb(ssel)?` · 본진 방어권: 수비 측 방어 +${hb(ssel)*100|0}%, 침공 측 물자 소모 +${hb(ssel)*100|0}%`:''} · 대기 시 매 턴 보충 ${Math.round(8+hb(ssel)*40)}%</span></div><div class="row zr"><span class="dim">${c.own[ssel]?'공격 지역':'지역'}</span>${c.own[ssel]?zbtn(ssel):Array.from({length:ZN(ssel)},(_,k)=>`<span class="${zh(ssel,k)?'e':'dim'}">${zname(ssel,k)}${zh(ssel,k)?' (적 장악)':''}</span>`).join('<span class="dim">·</span>')}${c.zp[ssel]&2?'<span class="dim">· 시설 지역을 빼앗겨 성계 특징 정지</span>':''}</div><div class="row">`;
     for(const f of mine)h+=`<button class="fl" data-fl="${f.idx}" aria-pressed="${fsel.has(f)}">${face(f,22)}${fname(f)} ${RANK[rankOf(f)]} ${adm(f).n} · ${fmt(f.ships)} / ${fmt(f.full)}${` · 물자 ${f.st}%${f.st<30?' (부족)':''}`}${f.iso?' · 보급 두절':''}${f.dest!==null?' → '+SYS[f.dest].n:''}</button>`;
     for(const f of en)h+=`<span class="fl e">${face(f,22)}${fname(f)} ${RANK[rankOf(f)]} ${adm(f).n} · ${fmt(f.ships)}척</span>`;
     if(!vis[ssel])h+=`<span class="dim">정찰 범위 밖 — 적 병력을 알 수 없습니다</span>`;else if(!mine.length&&!en.length)h+=`<span class="dim">주둔 함대 없음</span>`;
@@ -1016,12 +1032,12 @@ function techLinks(){const g=document.querySelector('.tgrid');if(!g)return;const
 addEventListener('resize',()=>techLinks());
 function renderTech(){
   state='tech';const c=camp,n=c.tech.length,er=era(0),nxt=ERQ[er],ee=era(1),et=etech();
-  const card=t=>{const done=c.tech.includes(t.k),eok=er>=t.g,pre=(t.r||[]).every(k=>c.tech.includes(k)),open=eok&&pre,can=open&&c.rp>=t.c;
-    return`<div class="tc tk ${done?'done':open?'open':'lock'}" data-tk="${t.k}" style="grid-column:${t.g+1};grid-row:${t.b+2};--bc:${BRC[t.b]}"><div class="sh"><i class="led"></i><div><b>${t.n}</b></div><em class="chip ${done?'on':''}">${done?'연구 완료':open?'연구 가능':'잠김'}</em></div><span>${t.d}</span>${done?'':`<button data-buy="${t.k}" ${can?'class="primary"':'disabled'}>${!eok?'제 '+t.g+' 세대 필요':pre?(can?'연구':'점수 부족'):'선행 기술 필요'} · ${t.c}점</button>`}${et.includes(t.k)?'<span class="ehas">적 보유</span>':''}</div>`};
+  const card=t=>{const done=c.tech.includes(t.k),eok=er>=t.g,pre=(t.r||[]).every(k=>c.tech.includes(k)),open=eok&&pre,can=open&&canRes(t);
+    return`<div class="tc tk ${done?'done':open?'open':'lock'}" data-tk="${t.k}" style="grid-column:${t.g+1};grid-row:${t.b+2};--bc:${BRC[t.b]}"><div class="sh"><i class="led"></i><div><b>${t.n}</b></div><em class="chip ${done?'on':''}">${done?'연구 완료':open?'연구 가능':'잠김'}</em></div><span>${t.d}</span>${done?'':`<button data-buy="${t.k}" ${can?'class="primary"':'disabled'}>${!eok?'제 '+t.g+' 세대 필요':pre?(can?'연구':c.rp<t.c?'점수 부족':'결정 부족'):'선행 기술 필요'} · ${t.c}점 · 결정 ${tcy(t)}</button>`}${et.includes(t.k)?'<span class="ehas">적 보유</span>':''}</div>`};
   let h=`<div class="gov lab"><div class="govh">${crest('u',44)}<div><span class="eyebrow">${hq('tech')}</span><h3>기술 연구</h3></div><span class="sp"></span><button data-act="back">성계 지도로</button></div>`+
-   `<div class="ledger"><div><span>연구 점수</span><b class="u">${c.rp}</b></div><div><span>턴당 연구</span><b>+${income()}</b></div><div><span>기술 세대</span><b class="u"><small>제 </small>${er}<small> 세대</small></b></div><div><span>완료한 기술</span><b>${n}<small> / ${TECH.length}</small></b></div><div><span>적의 기술</span><b class="e">${et.length}<small> / ${ETECH.length+4} · 제 ${ee} 세대</small></b></div></div>`+
+   `<div class="ledger"><div><span>연구 점수</span><b class="u">${c.rp}</b></div><div><span>턴당 연구</span><b>+${income()}</b></div><div><span>결정</span><b class="u">${c.cy}<small> +${resInc('c')}/턴</small></b></div><div><span>기술 세대</span><b class="u"><small>제 </small>${er}<small> 세대</small></b></div><div><span>완료한 기술</span><b>${n}<small> / ${TECH.length}</small></b></div><div><span>적의 기술</span><b class="e">${et.length}<small> / ${ETECH.length+4} · 제 ${ee} 세대</small></b></div></div>`+
    `<div class="eras">${ERN.map((r,i)=>`<div class="era ${i+1<er?'past':i+1===er?'now':''}"><b>${r}</b><span>제 ${i+1} 세대 · ${ERT[i]}</span><span>${i+1<=er?(i?'도달 · 연구 +2/턴':'시작 세대'):'기술 '+ERQ[i]+'개 완료 시 도달'}</span></div>`).join('<i aria-hidden="true"></i>')}</div>`+
-   `<span class="dim">${nxt?`다음 세대까지 기술 ${nxt-n}개. `:'최고 세대에 도달했습니다. '}세대가 오르면 그 세대의 기술이 열리고 연구가 턴당 +2 빨라집니다. 매 턴 연구 점수: 보급선이 이어진 성계 수 + 2, 연구 성계는 +3.</span>`+
+   `<span class="dim">${nxt?`다음 세대까지 기술 ${nxt-n}개. `:'최고 세대에 도달했습니다. '}세대가 오르면 그 세대의 기술이 열리고 연구가 턴당 +2 빨라집니다. 매 턴 연구 점수: 보급선이 이어진 성계 수 + 2, 연구 성계는 +3. 기술마다 연구 점수와 함께 결정이 듭니다(세대별 10 / 18 / 28 / 40). 결정은 결정 행성의 채굴 기지에서 나옵니다.</span>`+
    `<div class="mapwrap"><div class="tgrid"><svg class="tlk" aria-hidden="true"></svg><span class="tcor"></span>`+
    ERN.map((r,i)=>`<div class="thd ${i+1<=er?'on':''}" style="grid-column:${i+2}">제 ${i+1} 세대 <b>${r}</b>${i+1<=er?'':' · 잠김'}</div>`).join('')+
    BRN.map((b,i)=>{const L=TECH.filter(t=>t.b===i);return`<div class="brh" style="grid-row:${i+2};--bc:${BRC[i]}"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">${BRI[i]}</svg><span class="eyebrow">${b}</span><span class="v">${L.filter(t=>c.tech.includes(t.k)).length} / ${L.length}</span></div>`}).join('')+
@@ -1052,7 +1068,7 @@ function renderAdm(){
      `<div class="tl"><span><b>특기</b>: ${SIG[f.a]?SIG[f.a]:'없음'}</span>${SIG[f.a]?`<em class="chip ${f.lv>=5?'on':''}">${f.lv>=5?'발동 중':'Lv 5에 개방'}</em>`:''}</div>`+
      `<div class="rels"><span>관계</span>${P.filter(o=>o!==f).map(o=>{const v=relOf(f.a,o.a),l=relLv(v);return`<span class="rl ${l>=2?'good':l?'':'bad'}">${face(o,22)}<span>${PA[o.a].n}</span><b>${RLN[l]} ${v}</b></span>`}).join('')||'<span>없음</span>'}</div>`+
      `<div class="tl eq"><span><b>장비</b>: ${f.item?ITEMS[f.item].n+' — '+ITEMS[f.item].d:'없음'}</span></div><div class="row">${f.item?`<button data-eq="${f.idx}:">해제</button>`:''}${inv.map(k=>`<button data-eq="${f.idx}:${k}">${ITEMS[k].n}</button>`).join('')}</div></div>`}
-  h+=`</div><span class="eyebrow">전리품 보관고</span><div class="row vault">${inv.length?inv.map(k=>`<div class="tl"><span><b>${ITEMS[k].n}</b> ×${c.items.filter(x=>x===k).length}<br>${ITEMS[k].d}</span></div>`).join(''):'<span class="dim">보관 중인 장비: 없음</span>'}</div><p class="dim"><b>기량</b> 제독은 등급(Lv)이 하나 오를 때마다 기량 점수 1점을 얻어(Lv 10에 모두 9점) 공세·수비·지휘 세 계통의 기량을 익힙니다. 각 계통은 세 단계로, 2단계는 Lv 3, 3단계는 Lv 6부터 열리고 앞 단계를 먼저 익혀야 합니다. 1·2단계는 1점, 3단계는 2점이 들어 전부 익히려면 12점이 필요하므로, 한 제독이 모든 기량을 가질 수는 없습니다. 익힌 기량은 되돌릴 수 없고, 적 제독에게는 기량이 없습니다.<br><b>능력치</b> 공격·방어·기동은 60을 기준으로 10마다 함대의 화력·방어·속도가 5%씩 달라집니다. 통솔은 사기 저하를 줄이고 1마다 함대 정원을 20척 늘립니다. 육성 점수 1점은 능력치 +5입니다(최대 100).<br><b>계급</b> 전투에서 쌓은 공적으로 준장 → 소장 → 중장 → 대장 → 원수로 승진하며, 계급별 기본 정원은 9,000 / 11,000 / 13,000 / 15,000 / 18,000척입니다. 전투에서는 계급이 가장 높은 제독이 총사령관이 되어 통솔 10마다 전 함대의 사기 저하를 4%씩 줄입니다.<br><b>관계</b> 제독 사이의 친밀도(0–100)는 불화(25 미만) · 동료 · 신뢰(50 이상) · 전우(75 이상)로 나뉩니다. 같은 성계에 주둔하면 매 턴 +1, 함께 싸워 이기면 +4(지면 +2, 불화 사이는 −2), 대화 이벤트 +8, 합동 훈련 +6입니다. 같은 전투에 신뢰하는 제독이 있으면 사기 저하 −7%, 전우가 있으면 사기 저하 −12%에 화력 +4%, 불화인 제독이 있으면 사기 저하 +8%입니다. 신뢰 이상인 제독의 함대가 궤멸하면 사기가 8 더 떨어집니다.<br><b>전리품</b> 승리하면 적 손실의 8%를 나포하고 자금·연구 점수를 얻으며, 적 함대를 궤멸시키면 장비를 반드시 얻습니다. 함대가 궤멸하면 제독과 장비를 함께 잃습니다.</p></div>`;
+  h+=`</div><span class="eyebrow">전리품 보관고</span><div class="row vault">${inv.length?inv.map(k=>`<div class="tl"><span><b>${ITEMS[k].n}</b> ×${c.items.filter(x=>x===k).length}<br>${ITEMS[k].d}</span></div>`).join(''):'<span class="dim">보관 중인 장비: 없음</span>'}</div><p class="dim"><b>기량</b> 제독은 등급(Lv)이 하나 오를 때마다 기량 점수 1점을 얻어(Lv 10에 모두 9점) 공세·수비·지휘 세 계통의 기량을 익힙니다. 각 계통은 세 단계로, 2단계는 Lv 3, 3단계는 Lv 6부터 열리고 앞 단계를 먼저 익혀야 합니다. 1·2단계는 1점, 3단계는 2점이 들어 전부 익히려면 12점이 필요하므로, 한 제독이 모든 기량을 가질 수는 없습니다. 익힌 기량은 되돌릴 수 없고, 적 제독에게는 기량이 없습니다.<br><b>능력치</b> 공격·방어·기동은 60을 기준으로 10마다 함대의 화력·방어·속도가 5%씩 달라집니다. 통솔은 사기 저하를 줄이고 1마다 함대 정원을 20척 늘립니다. 육성 점수 1점은 능력치 +5입니다(최대 100).<br><b>계급</b> 전투에서 쌓은 공적으로 준장 → 소장 → 중장 → 대장 → 원수로 승진하며, 계급별 기본 정원은 9,000 / 11,000 / 13,000 / 15,000 / 18,000척입니다. 전투에서는 계급이 가장 높은 제독이 총사령관이 되어 통솔 10마다 전 함대의 사기 저하를 4%씩 줄입니다.<br><b>관계</b> 제독 사이의 친밀도(0–100)는 불화(25 미만) · 동료 · 신뢰(50 이상) · 전우(75 이상)로 나뉩니다. 같은 성계에 주둔하면 매 턴 +1, 함께 싸워 이기면 +4(지면 +2, 불화 사이는 −2), 대화 이벤트 +8, 합동 훈련 +6입니다. 같은 전투에 신뢰하는 제독이 있으면 사기 저하 −7%, 전우가 있으면 사기 저하 −12%에 화력 +4%, 불화인 제독이 있으면 사기 저하 +8%입니다. 신뢰 이상인 제독의 함대가 궤멸하면 사기가 8 더 떨어집니다.<br><b>전리품</b> 승리하면 적 손실의 8%를 나포하고 자금·연구 점수와 잔해에서 회수한 금속(적 손실 1,000척당 1)을 얻으며, 적 함대를 궤멸시키면 장비를 반드시 얻습니다. 함대가 궤멸하면 제독과 장비를 함께 잃습니다.</p></div>`;
   show(h,true);
 }
 const pips=(n,m)=>`<span class="pips" role="img" aria-label="${n} / ${m}">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
@@ -1063,29 +1079,35 @@ const CREST={u:'<circle cx="24" cy="24" r="20" fill="#0d2038" stroke="#72b9ff" s
  b:'<circle cx="24" cy="24" r="20.500" fill="#1c1630" stroke="#b9a4ff" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="6.500" fill="none" stroke="#b9a4ff" stroke-width="1.200" transform="rotate(-28 24 24)"/><ellipse cx="24" cy="24" rx="17" ry="6.500" fill="none" stroke="#b9a4ff" stroke-width="1.200" transform="rotate(28 24 24)"/><circle cx="24" cy="24" r="4.500" fill="#e6dcff"/>'};
 const crest=(k,sz)=>`<svg class="crest" viewBox="0 0 48 48" width="${sz||48}" height="${sz||48}" aria-hidden="true">${CREST[FAC&&(k==='u'||k==='e')?(k==='u'?'e':'u'):k]}</svg>`;
 function renderHome(){
-  state='tech';const c=camp,P=c.fl.filter(f=>!f.side),bt=(act,lab,cost,ok)=>`<button data-do="${act}" ${ok&&c.cr>=cost?'':'disabled'}>${lab} · ${cost}</button>`;
+  state='tech';const c=camp,P=c.fl.filter(f=>!f.side),bt=(act,lab,cost,ok,m=0,y=0)=>`<button data-do="${act}" ${ok&&c.cr>=cost&&c.mt>=m&&c.cy>=y?'':'disabled'}>${lab} · ${cost}${m?' · 금속 '+m:''}${y?' · 결정 '+y:''}</button>`,mi=resInc('m'),ci=resInc('c'),mb=c.dip.a.on?1:0;
   const inc=crInc(),up=upkeep(),net=inc-up;
   let h=`<div class="gov"><div class="govh">${crest('u',44)}<div><span class="eyebrow">${hq('home')}</span><h3>내정</h3></div><span class="sp"></span><button data-act="back">성계 지도로</button></div>`+
-   `<div class="ledger"><div><span>국고</span><b class="u">${c.cr}</b></div><div><span>성계 수입</span><b>+${inc}</b></div><div><span>함대 유지비</span><b class="e">−${up}</b></div><div class="${net<0?'neg':''}"><span>턴당 순수입</span><b>${net<0?'−':'+'}${Math.abs(net)}</b></div><div><span>보유 성계</span><b>${c.own.filter(o=>!o).length}<small> / ${SYS.length}</small></b></div><div><span>함대</span><b>${P.length}<small> / 5</small></b></div></div>`+
+   `<div class="ledger"><div><span>국고</span><b class="u">${c.cr}</b></div><div><span>성계 수입</span><b>+${inc}</b></div><div><span>함대 유지비</span><b class="e">−${up}</b></div><div class="${net<0?'neg':''}"><span>턴당 순수입</span><b>${net<0?'−':'+'}${Math.abs(net)}</b></div><div><span>금속</span><b class="rm">${Math.floor(c.mt)}<small> +${mi}/턴</small></b></div><div><span>결정</span><b class="rc">${c.cy}<small> +${ci}/턴</small></b></div><div><span>보유 성계</span><b>${c.own.filter(o=>!o).length}<small> / ${SYS.length}</small></b></div><div><span>함대</span><b>${P.length}<small> / 5</small></b></div></div>`+
    `<span class="eyebrow">성계 개발</span><div class="tree">`;
   SYS.forEach((s,i)=>{if(c.own[i])return;const sr=srate(i,0),st=STARC[(i*7+3)%6];
     h+=`<div class="tc sysc"><div class="sh"><span class="pl" style="--st:${st};--hue:${(i*47)%360}"></span><div><b>${s.n}${s.cap?' <span>수도</span>':''}</b><span>${FT[s.t].b} ${s.tn||''}</span></div></div>`+
      `<div class="ln"><span>산업</span>${pips(c.dev[i],5)}<span class="v">자금 +${c.dev[i]*5}/턴</span></div>`+
      `<div class="ln"><span>방위 기지</span>${pips(c.base[i],3)}<span class="v">방어 +${c.base[i]*10}%</span></div>`+
      `<div class="ln"><span>물자 보급</span><span class="bar p"><i style="width:${Math.min(100,sr*2.5)}%"></i></span><span class="v">+${sr}/턴${c.dep[i]?' · 보급 기지':''}</span></div>`+
-     `<div class="row">${c.dev[i]<5?bt('dev:'+i,'산업 개발',40*c.dev[i],1):'<em>산업 최고</em>'}${c.base[i]<3?bt('base:'+i,'기지 증축',60*(c.base[i]+1),1):'<em>기지 최고</em>'}${s.cap?'':c.dep[i]?'<em>보급 기지 있음</em>':bt('depot:'+i,'보급 기지',50,1)}</div></div>`});
+     `<div class="row">${c.dev[i]<5?bt('dev:'+i,'산업 개발',40*c.dev[i],1):'<em>산업 최고</em>'}${c.base[i]<3?bt('base:'+i,'기지 증축',60*(c.base[i]+1),1,15*(c.base[i]+1)):'<em>기지 최고</em>'}${s.cap?'':c.dep[i]?'<em>보급 기지 있음</em>':bt('depot:'+i,'보급 기지',50,1,10)}</div></div>`});
+  h+=`</div><span class="eyebrow">자원 채굴 · 자원 행성</span><div class="tree">`;
+  {const L=linked(0);SYS.forEach((s,i)=>{if(!s.res)return;const k=s.res.k,own=c.own[i]===0,lv=c.mine[i],on=own&&L[i]&&mineOn(i);
+    h+=`<div class="tc sysc resc ${k} ${own?'':'foe'}"><div class="sh"><span class="pl rp ${k}"></span><div><b>${s.n}</b><span>${RSD[k]} · 매장 ${s.res.r>2?'풍부':'보통'}</span></div><em class="chip ${on?'on':''}">${own?(lv?(on?'채굴 중':'채굴 중단'):'미개발'):eN()+' 점령'}</em></div>`+
+     (own?`<div class="ln"><span>채굴 기지</span>${pips(lv,3)}<span class="v">${RSN[k]} +${on?s.res.r*lv:0}/턴</span></div>${lv&&!on?`<span class="e">${c.zp[i]&2?'시설 지역을 빼앗겨':'보급선이 끊겨'} 채굴이 멈췄습니다</span>`:''}<div class="row">${lv<3?bt('mine:'+i,lv?'기지 확장':'채굴 기지 건설',MNC[lv],1)+`<span class="dim">→ ${RSN[k]} +${s.res.r*(lv+1)}/턴</span>`:'<em>기지 최고</em>'}</div>`
+         :`<span class="dim">점령하면 채굴 기지 Lv 1을 접수해 ${RSN[k]} +${s.res.r}/턴${k==='m'?' · 적의 함대 보충이 10% 느려집니다':''}</span>`)+`</div>`})}
+  h+=`<div class="tc resc mkt"><div class="sh"><div><b>자원 거래소</b><span>${POW.a.n}${mb?' · 통상 협정 할인':''}</span></div></div><span>모자란 자원을 자금으로 사거나 남는 자원을 팝니다. 수도 비축분으로 매 턴 금속 +3, 결정 +2가 따로 들어옵니다.</span><div class="row">${bt('mkt:bm','금속 10 구매',MKT.bm[mb],1)}${bt('mkt:bc','결정 10 구매',MKT.bc[mb],1)}</div><div class="row"><button data-do="mkt:sm" ${c.mt>=10?'':'disabled'}>금속 10 매각 · +${MKT.sm}</button><button data-do="mkt:sc" ${c.cy>=10?'':'disabled'}>결정 10 매각 · +${MKT.sc}</button></div></div>`;
   h+=`</div><span class="eyebrow">함대 보급</span><div class="tree">`;
   for(const f of P){const D=docOf(f);
     h+=`<div class="tc flc"><div class="who">${face(f,52)}<div><b>${fname(f)}</b><span class="rk">${RANK[rankOf(f)]} ${adm(f).n}</span><span>${SYS[f.loc].n} ${c.own[f.loc]?'(적지)':'주둔'}</span></div></div>`+
      `<div class="ln"><span>병력</span><span class="bar s"><i style="width:${f.ships/f.full*100}%"></i></span><span class="v">${fmt(f.ships)} / ${fmt(f.full)}척</span></div>`+
      `<div class="ln"><span>물자</span><span class="bar ${f.st<30?'d':'p'}"><i style="width:${f.st}%"></i></span><span class="v">물자 <b class="${f.st<30?'e':'u'}">${f.st}%</b></span></div>`+
-     `<div class="row">${bt('sup:'+f.idx,'긴급 보충 +10%',25,c.own[f.loc]===0&&f.ships<f.full)}${bt('lift:'+f.idx,'물자 수송 +35',30,f.st<100)}</div>`+
+     `<div class="row">${bt('sup:'+f.idx,'긴급 보충 +10%',25,c.own[f.loc]===0&&f.ships<f.full,8)}${bt('lift:'+f.idx,'물자 수송 +35',30,f.st<100)}</div>`+
      `<span class="comp" role="img" aria-label="편제 비율">${D.w.map((w,i)=>`<i style="flex:${w};background:${CLC[i]}"></i>`).join('')}</span><span>${D.n} — ${D.w.map((w,i)=>`<i class="dot" style="background:${CLC[i]}"></i>${CLS[i].n} ${Math.round(w*100)}%`).join(' · ')}</span>`+
      `<div class="row">${Object.keys(DOC).filter(k=>DOC[k]!==D).map(k=>bt('doc:'+f.idx+':'+k,DOC[k].n,20,c.own[f.loc]===0)).join('')}</div></div>`}
-  if(P.length<5)h+=`<div class="tc flc new"><b>신규 함대 편성</b><span>수도 세레스에 8,000척 규모의 함대를 새로 편성합니다. 예비역 제독이 지휘합니다.</span><div class="row">${bt('newfl','편성',160,c.own[PCAP]===0)}</div></div>`;
+  if(P.length<5)h+=`<div class="tc flc new"><b>신규 함대 편성</b><span>수도 ${SYS[PCAP].n}에 8,000척 규모의 함대를 새로 편성합니다. 예비역 제독이 지휘합니다.</span><div class="row">${bt('newfl','편성',160,c.own[PCAP]===0,60)}</div></div>`;
   h+=`</div><span class="eyebrow">함선 개조 · 조병창</span><div class="tree">${CLS.map((K,i)=>{const R=refOf(0,i),tot=R.l[0]+R.l[1]+R.l[2]+(R.s?1:0),er=era(0);return`<div class="tc bp"><div class="sh"><div><b><i class="dot" style="background:${CLC[i]}"></i>${K.n}</b></div><em class="chip ${tot?'on':''}">${tot?'개조 '+RMK[Math.min(3,Math.ceil(tot/3))]+'형':'기본형'}</em></div><div class="bpv"><img src="${spr(0,i).toDataURL()}" width="${K.w*8}" height="${K.h*8}" alt="${K.n} 그림"></div><span>${K.d}</span><div class="spec">${[['화력','atk'],['방어','def'],['속도','spd'],['사거리','rng']].map(([n,k])=>{const v=cst(0,i,k);return`<span>${n}</span><span class="bar s"><i style="width:${Math.min(100,v/1.7*100)}%"></i></span><span class="v ${v>K[k]+1e-9?'up':''}">×${+v.toFixed(2)}</span>`}).join('')}</div>`+
-    `<div class="rfs">${RFN.map((n,j)=>{const lv=R.l[j];return`<div class="ln rf"><span>${n}</span>${pips(lv,3)}<span class="v">${RFS[j]} +${lv*4}%</span>${lv>=3?'<em>최고 단계</em>':er<lv+1?`<em class="no">제 ${lv+1} 세대 필요</em>`:bt('ref:'+i+':'+j,'개조',RFC[lv],1)}</div>`}).join('')}`+
-    `<div class="tl"><span><b>특수 개장 · ${RSP[i].n}</b>: ${RSP[i].d}</span>${R.s?'<em class="chip on">완료</em>':er<3?'<em class="chip">제 3 세대 필요</em>':bt('rsp:'+i,'개장',100,1)}</div></div></div>`}).join('')}</div><p class="dim"><b>진영 특성</b> 아군 ${FFULL[FAC]}의 주력 병기는 ${FTR[FAC].w}입니다(${FTR[FAC].L.join(', ')}). 적 ${FFULL[1-FAC]}의 주력 병기는 ${FTR[1-FAC].w}입니다(${FTR[1-FAC].L.join(', ')}).<br><b>함선 개조</b> 함종마다 무장·장갑·기관을 세 단계까지 개조할 수 있고, 한 단계에 그 함종의 화력·방어·속도가 4%씩 오릅니다(비용 30 / 50 / 80). 1단계는 처음부터, 2단계는 기술 제 2 세대, 3단계는 제 3 세대에 도달해야 합니다. 특수 개장(자금 100)은 제 3 세대부터 함종마다 하나씩 할 수 있습니다. 개조는 그 함종을 쓰는 모든 아군 함대에 편제 비율만큼 반영됩니다. 개조하면 함선의 모습도 바뀝니다. 무장은 포탑이 늘고 커지며, 장갑은 선체에 장갑띠가 덧붙고, 기관은 분사구가 커지며, 특수 개장은 금색 띠와 함종별 장비가 달립니다. 세 계통을 모두 한 단계씩 올릴 때마다 선체 도색도 바뀝니다. 제국 함선은 금색에서 청동, 구리, 검붉은색으로 짙어지며 붉은 띠가 한 줄씩 늘고, 연합 함선은 푸른 선체가 짙어지며 흰 띠가 한 줄씩 늘어납니다. 적국도 기술 세대가 오를 때마다 모든 함종의 무장·장갑·기관이 한 단계씩 오릅니다.<br>함대의 능력은 편제에 든 함종 비율대로 섞여 정해집니다. 편제 변경은 자국령에서 자금 20으로 할 수 있습니다. 자금은 수도와 보급선이 이어진 성계의 산업 등급 합계 × 5만큼 매 턴 들어오고, 공업(+10)·무역항(+8)·광산(+6) 성계는 그만큼 더 냅니다. 성계를 빼앗기면 그곳의 방위 기지는 파괴됩니다. 함대는 2,500척마다 매 턴 자금 1의 유지비가 들고, 못 내면 다음 턴 물자 보급이 절반으로 줍니다. 보급 기지(자금 50)를 지은 성계는 물자 보급이 +40으로 오르고, 그 이웃의 적지에 있는 함대는 물자가 줄지 않습니다. 물자 수송(자금 30)은 어디에 있는 함대에든 물자 35를 보냅니다. 긴급 보충은 자국령에 있는 함대만 받을 수 있고, 함대는 최대 5개까지 유지할 수 있습니다.</p></div>`;
+    `<div class="rfs">${RFN.map((n,j)=>{const lv=R.l[j];return`<div class="ln rf"><span>${n}</span>${pips(lv,3)}<span class="v">${RFS[j]} +${lv*4}%</span>${lv>=3?'<em>최고 단계</em>':er<lv+1?`<em class="no">제 ${lv+1} 세대 필요</em>`:bt('ref:'+i+':'+j,'개조',RFC[lv],1,RFM[lv])}</div>`}).join('')}`+
+    `<div class="tl"><span><b>특수 개장 · ${RSP[i].n}</b>: ${RSP[i].d}</span>${R.s?'<em class="chip on">완료</em>':er<3?'<em class="chip">제 3 세대 필요</em>':bt('rsp:'+i,'개장',100,1,15,20)}</div></div></div>`}).join('')}</div><p class="dim"><b>진영 특성</b> 아군 ${FFULL[FAC]}의 주력 병기는 ${FTR[FAC].w}입니다(${FTR[FAC].L.join(', ')}). 적 ${FFULL[1-FAC]}의 주력 병기는 ${FTR[1-FAC].w}입니다(${FTR[1-FAC].L.join(', ')}).<br><b>함선 개조</b> 함종마다 무장·장갑·기관을 세 단계까지 개조할 수 있고, 한 단계에 그 함종의 화력·방어·속도가 4%씩 오릅니다(비용 30 / 50 / 80). 1단계는 처음부터, 2단계는 기술 제 2 세대, 3단계는 제 3 세대에 도달해야 합니다. 특수 개장(자금 100)은 제 3 세대부터 함종마다 하나씩 할 수 있습니다. 개조는 그 함종을 쓰는 모든 아군 함대에 편제 비율만큼 반영됩니다. 개조하면 함선의 모습도 바뀝니다. 무장은 포탑이 늘고 커지며, 장갑은 선체에 장갑띠가 덧붙고, 기관은 분사구가 커지며, 특수 개장은 금색 띠와 함종별 장비가 달립니다. 세 계통을 모두 한 단계씩 올릴 때마다 선체 도색도 바뀝니다. 제국 함선은 금색에서 청동, 구리, 검붉은색으로 짙어지며 붉은 띠가 한 줄씩 늘고, 연합 함선은 푸른 선체가 짙어지며 흰 띠가 한 줄씩 늘어납니다. 적국도 기술 세대가 오를 때마다 모든 함종의 무장·장갑·기관이 한 단계씩 오릅니다.<br>함대의 능력은 편제에 든 함종 비율대로 섞여 정해집니다. 편제 변경은 자국령에서 자금 20으로 할 수 있습니다. 자금은 수도와 보급선이 이어진 성계의 산업 등급 합계 × 5만큼 매 턴 들어오고, 공업(+10)·무역항(+8)·광산(+6) 성계는 그만큼 더 냅니다. 성계를 빼앗기면 그곳의 방위 기지는 파괴됩니다. 함대는 2,500척마다 매 턴 자금 1의 유지비가 들고, 못 내면 다음 턴 물자 보급이 절반으로 줍니다. 보급 기지(자금 50)를 지은 성계는 물자 보급이 +40으로 오르고, 그 이웃의 적지에 있는 함대는 물자가 줄지 않습니다. 물자 수송(자금 30)은 어디에 있는 함대에든 물자 35를 보냅니다. 긴급 보충은 자국령에 있는 함대만 받을 수 있고, 함대는 최대 5개까지 유지할 수 있습니다.<br><b>자원</b> 금속과 결정은 자원 행성이 있는 성계에 채굴 기지(자금 40 / 70 / 110)를 지어 얻습니다. 채굴량은 매장량(보통 2, 풍부 3) × 기지 단계이고, 수도 비축분으로 금속 3과 결정 2가 매 턴 따로 들어옵니다. 금속은 함대 보충에 400척당 1이 들고(모자라면 보충이 30%까지 줄어듭니다), 긴급 보충 8 · 신규 함대 60 · 함선 개조 10 / 18 / 28 · 특수 개장 15 · 기지 증축 단계 × 15 · 보급 기지 10이 듭니다. 결정은 기술 연구(세대별 10 / 18 / 28 / 40)와 특수 개장(20)에 듭니다. 전투에서 이기면 잔해에서 금속을 회수합니다. 적국은 금속 성계를 셋 가지고 있을 때 정상 속도로 함대를 보충하며, 하나를 잃을 때마다 10% 느려지고 하나를 더 얻을 때마다 10% 빨라집니다(70%~120%).</p></div>`;
   show(h,true);
 }
 function renderDip(){
@@ -1109,19 +1131,25 @@ function renderDip(){
   show(h,true);
 }
 function act(s){
-  const[k,v,x]=s.split(':'),c=camp,D=c.dip,pay=n=>c.cr>=n&&(c.cr-=n,true);let dip=false;
+  const[k,v,x]=s.split(':'),c=camp,D=c.dip,pay=(n,m=0,y=0)=>c.cr>=n&&c.mt>=m&&c.cy>=y&&(c.cr-=n,c.mt=r1(c.mt-m),c.cy-=y,true);let dip=false;
   if(k==='ref'||k==='rsp'){c.ref=c.ref||CLS.map(()=>[0,0,0]);c.rsp=c.rsp||CLS.map(()=>0);const i=+v;
-    if(k==='ref'){const j=+x,lv=c.ref[i][j];if(lv<3&&era(0)>=lv+1&&pay(RFC[lv])){c.ref[i][j]++;log(CLS[i].n+' '+RFN[j]+' 개조 → '+(lv+1)+'단계')}}
-    else if(!c.rsp[i]&&era(0)>=3&&pay(100)){c.rsp[i]=1;log(CLS[i].n+' 특수 개장 「'+RSP[i].n+'」 완료')}}
+    if(k==='ref'){const j=+x,lv=c.ref[i][j];if(lv<3&&era(0)>=lv+1&&pay(RFC[lv],RFM[lv])){c.ref[i][j]++;log(CLS[i].n+' '+RFN[j]+' 개조 → '+(lv+1)+'단계')}}
+    else if(!c.rsp[i]&&era(0)>=3&&pay(100,15,20)){c.rsp[i]=1;log(CLS[i].n+' 특수 개장 「'+RSP[i].n+'」 완료')}}
   else if(k==='dev'){const i=+v;if(c.own[i]===0&&c.dev[i]<5&&pay(40*c.dev[i])){c.dev[i]++;log(SYS[i].n+' 산업 개발 → Lv '+c.dev[i])}}
-  else if(k==='base'){const i=+v;if(c.own[i]===0&&c.base[i]<3&&pay(60*(c.base[i]+1))){c.base[i]++;log(SYS[i].n+' 방위 기지 증축 → Lv '+c.base[i])}}
-  else if(k==='depot'){const i=+v;if(c.own[i]===0&&!c.dep[i]&&!SYS[i].cap&&pay(50)){c.dep[i]=1;log(SYS[i].n+'에 보급 기지 건설')}}
+  else if(k==='base'){const i=+v;if(c.own[i]===0&&c.base[i]<3&&pay(60*(c.base[i]+1),15*(c.base[i]+1))){c.base[i]++;log(SYS[i].n+' 방위 기지 증축 → Lv '+c.base[i])}}
+  else if(k==='mine'){const i=+v;if(c.own[i]===0&&SYS[i].res&&c.mine[i]<3&&pay(MNC[c.mine[i]])){c.mine[i]++;log(SYS[i].n+' 채굴 기지 → Lv '+c.mine[i]+' ('+RSN[SYS[i].res.k]+' +'+SYS[i].res.r*c.mine[i]+'/턴)')}}
+  else if(k==='mkt'){const b=c.dip.a.on?1:0;
+    if(v==='bm'&&pay(MKT.bm[b])){c.mt=r1(c.mt+10);log('상업동맹에서 금속 10 구매')}
+    else if(v==='bc'&&pay(MKT.bc[b])){c.cy+=10;log('상업동맹에서 결정 10 구매')}
+    else if(v==='sm'&&c.mt>=10){c.mt=r1(c.mt-10);c.cr+=MKT.sm;log('금속 10 매각, 자금 +'+MKT.sm)}
+    else if(v==='sc'&&c.cy>=10){c.cy-=10;c.cr+=MKT.sc;log('결정 10 매각, 자금 +'+MKT.sc)}}
+  else if(k==='depot'){const i=+v;if(c.own[i]===0&&!c.dep[i]&&!SYS[i].cap&&pay(50,10)){c.dep[i]=1;log(SYS[i].n+'에 보급 기지 건설')}}
   else if(k==='lift'){const f=c.fl.find(x=>!x.side&&x.idx===+v);if(f&&f.st<100&&pay(30)){f.st=Math.min(100,f.st+35);log(fname(f)+'에 물자 수송선단 도착 (물자 +35)')}}
-  else if(k==='sup'){const f=c.fl.find(x=>!x.side&&x.idx===+v);if(f&&c.own[f.loc]===0&&f.ships<f.full&&pay(25))f.ships=Math.min(f.full,f.ships+Math.round(f.full*.1))}
+  else if(k==='sup'){const f=c.fl.find(x=>!x.side&&x.idx===+v);if(f&&c.own[f.loc]===0&&f.ships<f.full&&pay(25,8))f.ships=Math.min(f.full,f.ships+Math.round(f.full*.1))}
   else if(k==='doc'){const f=c.fl.find(q=>!q.side&&q.idx===+v);if(f&&DOC[x]&&c.own[f.loc]===0&&pay(20)){f.comp=x;log(fname(f)+', '+DOC[x].n+'로 개편')}}
   else if(k==='newfl'){const P=c.fl.filter(f=>!f.side);
-    if(P.length<5&&c.own[PCAP]===0&&pay(160)){let idx=0,a=5;while(P.some(f=>f.idx===idx))idx++;while(a<7&&P.some(f=>f.a===a))a++;
-      const nf={side:0,idx,a,ships:8000,full:0,loc:PCAP,dest:null,xp:0,lv:1,pt:0,pl:0,pa:0,pd:0,pm:0,item:null,rank:0,merit:0,comp:'bal'};nf.full=fullOf(nf);c.fl.push(nf);log('세레스에서 제'+(idx+1)+'함대('+PA[a].n+') 편성')}}
+    if(P.length<5&&c.own[PCAP]===0&&pay(160,60)){let idx=0,a=5;while(P.some(f=>f.idx===idx))idx++;while(a<7&&P.some(f=>f.a===a))a++;
+      const nf={side:0,idx,a,ships:8000,full:0,loc:PCAP,dest:null,xp:0,lv:1,pt:0,pl:0,pa:0,pd:0,pm:0,item:null,rank:0,merit:0,comp:'bal'};nf.full=fullOf(nf);c.fl.push(nf);log(SYS[PCAP].n+'에서 제'+(idx+1)+'함대('+PA[a].n+') 편성')}}
   else{dip=true;
     if(!D.acted){
       if(k==='envoy'&&D[v].rel<100&&pay(30)){D[v].rel=Math.min(100,D[v].rel+12);D.acted=true;D.msg=POW[v].n+'에 친선 사절을 보냈다.'}
@@ -1179,8 +1207,8 @@ function saveAct(s){
   renderSave();
 }
 function buy(k){
-  const t=TECH.find(x=>x.k===k);if(!t||camp.tech.includes(k)||camp.rp<t.c||era(0)<t.g||!(t.r||[]).every(x=>camp.tech.includes(x)))return;const e0=era(0);
-  camp.rp-=t.c;camp.tech.push(k);sfx('good');log('기술 연구 완료: '+t.n);if(era(0)>e0)log('기술 세대 상승 — 제 '+era(0)+' 세대 도달, 연구 +2/턴');
+  const t=TECH.find(x=>x.k===k);if(!t||camp.tech.includes(k)||!canRes(t)||era(0)<t.g||!(t.r||[]).every(x=>camp.tech.includes(x)))return;const e0=era(0);
+  camp.rp-=t.c;camp.cy-=tcy(t);camp.tech.push(k);sfx('good');log('기술 연구 완료: '+t.n);if(era(0)>e0)log('기술 세대 상승 — 제 '+era(0)+' 세대 도달, 연구 +2/턴');
   if(k==='m3')for(const f of camp.fl)if(!f.side)f.full=fullOf(f);
   save();renderTech();
 }
@@ -1227,18 +1255,21 @@ function nextBattle(){
     if(inv&&!def&&!(camp.dip.truce>0)){const k=zfight[i]!==undefined?zfight[i]:ztOf(i),sk=skipped(i,k);
       if(sk&&zfight[i]===undefined){const rate=Math.min(.6,.04*sk*(1+camp.base[i]));let l=0;for(const f of at(i,1-o)){const x=Math.round(f.ships*rate);f.ships-=x;l+=x}log(nm[1-o]+' 함대, '+SYS[i].n+'의 '+zname(i,k)+' 강습 중 '+fmt(l)+'척 손실')}
       camp.zp[i]|=1<<k;
-      if(k===ZN(i)-1){camp.own[i]=1-o;camp.base[i]=0;camp.dep[i]=0;camp.zp[i]=0;camp.zt[i]=null;log(nm[1-o]+' 함대가 '+zname(i,k)+'을(를) 함락, '+SYS[i].n+' 성계 점령')}else{log(nm[1-o]+' 함대가 '+SYS[i].n+'의 '+zname(i,k)+' 장악 ('+zcnt(i)+'/'+ZN(i)+')');if(k===1){for(const f of at(i,1-o))f.st=Math.min(100,f.st+20);log(nm[1-o]+' 함대, 시설의 비축 물자를 접수 (물자 +20)')}}}
+      if(k===ZN(i)-1){camp.own[i]=1-o;camp.base[i]=0;camp.dep[i]=0;camp.mine[i]=Math.min(1,camp.mine[i]);camp.zp[i]=0;camp.zt[i]=null;log(nm[1-o]+' 함대가 '+zname(i,k)+'을(를) 함락, '+SYS[i].n+' 성계 점령')}else{log(nm[1-o]+' 함대가 '+SYS[i].n+'의 '+zname(i,k)+' 장악 ('+zcnt(i)+'/'+ZN(i)+')');if(k===1){for(const f of at(i,1-o))f.st=Math.min(100,f.st+20);log(nm[1-o]+' 함대, 시설의 비축 물자를 접수 (물자 +20)')}}}
     else if(!inv&&camp.zp[i]>0){const k=31-Math.clz32(camp.zp[i]);camp.zp[i]&=~(1<<k);log(nm[o]+'이 '+SYS[i].n+'의 '+zname(i,k)+' 탈환')}}
   for(let i=0;i<SYS.length;i++){const L=at(i,0).map(f=>f.a);if(L.length>1)relAll(L,1)}
   for(const f of camp.fl)if(!f.side&&camp.own[f.loc]===0&&fa(f.loc).xp){f.xp+=fa(f.loc).xp;while(f.lv<10&&f.xp>=need(f)){f.xp-=need(f);f.lv++;f.pt++;log(adm(f).n+', 사관학교 연성으로 Lv '+f.lv+' 승급')}}
+  const RQ=[];
   for(const sd of[0,1]){const L=linked(sd);for(const f of camp.fl.filter(x=>x.side===sd)){
     const own=camp.own[f.loc]===sd&&L[f.loc],near=ADJ[f.loc].some(n=>L[n]),fwd=!sd&&ADJ[f.loc].some(n=>L[n]&&camp.dep[n]);
     f.iso=!(own||near);if(f.st==null)f.st=100;
     let d=own?srate(f.loc,sd):fwd?0:near?-6:-20;if(f.moved)d=own?Math.round(d/2):d-6;if(!sd&&f.a===4&&f.lv>=5&&d<0)d=Math.round(d*.7);
     f.st=clamp(f.st+d,0,100);
     if(f.st<=0){const l=Math.round(f.ships*.06);f.ships-=l;if(!sd)log(fname(f)+', 물자가 바닥나 '+fmt(l)+'척 이탈')}
-    else if(!f.moved&&!f.fought&&own)f.ships=Math.min(f.full,Math.round(f.ships+f.full*(f.st<30?.5:1)*(.08+hb(f.loc)*.4)*(fa(f.loc).rep||1)*(has(sd,'m2')?1.5:1)*(!sd&&f.a===4&&f.lv>=5?1.5:1)))}}
-  camp.rp+=income();camp.cr+=crInc();
+    else if(!f.moved&&!f.fought&&own){const g=Math.min(f.full,Math.round(f.ships+f.full*(f.st<30?.5:1)*(.08+hb(f.loc)*.4)*(fa(f.loc).rep||1)*(has(sd,'m2')?1.5:1)*(!sd&&f.a===4&&f.lv>=5?1.5:1)*(sd?eRep():1)))-f.ships;if(sd)f.ships+=g;else if(g>0)RQ.push([f,g])}}}
+  if(RQ.length){const tot=RQ.reduce((t,x)=>t+x[1],0),nd=tot/400,k=nd<=camp.mt?1:.3+.7*camp.mt/nd,use=Math.min(camp.mt,nd);camp.mt=r1(camp.mt-use);let got=0;for(const[f,g]of RQ){const x=Math.round(g*k);f.ships+=x;got+=x}
+    log(k<1?'금속 부족 — 함대 보충이 '+Math.round(k*100)+'%로 줄었다 ('+fmt(got)+'척 보충)':'금속 '+r1(use)+'을(를) 써서 '+fmt(got)+'척 보충')}
+  camp.rp+=income();camp.cr+=crInc();camp.mt=r1(camp.mt+resInc('m'));camp.cy+=resInc('c');
   {const u=upkeep();camp.unpaid=camp.cr<u;camp.cr=Math.max(0,camp.cr-u);if(camp.unpaid)log('함대 유지비 '+u+'을(를) 대지 못했다 — 다음 턴 물자 보급이 절반으로 준다')}
   if(camp.own[ECAP]===0||!camp.fl.some(f=>f.side))camp.over='win';
   else if(camp.own[PCAP]===1||!camp.fl.some(f=>!f.side))camp.over='lose';
@@ -1475,8 +1506,8 @@ function finish(win){
   if(win){
     const cap=Math.round(kill*.08),rp=Math.floor(kill/1500),l=[];let got=0;
     for(const f of P)if(f.fate!=='궤멸'){const s=f.src,a=Math.min(cap-got,s.full-s.ships);if(a>0){s.ships+=a;got+=a}}
-    camp.rp+=rp;const cr=Math.floor(kill/300);camp.cr+=cr;
-    if(got)l.push('나포 함선 '+fmt(got)+'척 편입');if(rp)l.push('연구 점수 +'+rp);if(cr)l.push('자금 +'+cr);
+    camp.rp+=rp;const cr=Math.floor(kill/300);camp.cr+=cr;const sal=Math.floor(kill/1000);camp.mt=r1(camp.mt+sal);
+    if(got)l.push('나포 함선 '+fmt(got)+'척 편입');if(rp)l.push('연구 점수 +'+rp);if(cr)l.push('자금 +'+cr);if(sal)l.push('잔해 회수 금속 +'+sal);
     if(E.some(f=>f.fate==='궤멸')||Math.random()<.35){const k=IK[(Math.random()*IK.length)|0];camp.items.push(k);l.push('장비 「'+ITEMS[k].n+'」('+ITEMS[k].d+') 획득')}
     if(TR.some(f=>f.side&&f.fate==='궤멸')){camp.cr+=25;l.push('적 보급부대 물자 노획, 자금 +25 · 참전 함대 물자 +15')}
     if(l.length){notes.unshift(`<tr><td>전리품</td><td>${l.join(' · ')}</td></tr>`);log('전리품: '+l.join(', '))}
